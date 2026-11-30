@@ -14,6 +14,7 @@ namespace MarathonSoundsPlayer.Interfaces
         SoundSlot PlatformStopExtendSound { get; set; }
         SoundSlot PlatformStartRetractSound { get; set; }
         SoundSlot PlatformStopRetractSound { get; set; }
+        SoundSlot PlatformRunningSound { get; set; }
         SoundSlot CurrentSound { get; set; }
         ObservableCollection<IAudioEffect> Effects { get; set; }
         double Pitch { get; set; }

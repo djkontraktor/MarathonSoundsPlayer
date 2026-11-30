@@ -101,6 +101,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
         public SoundSlot PlatformStopExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public SoundSlot PlatformStartRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public SoundSlot PlatformStopRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public SoundSlot PlatformRunningSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         #endregion
 
