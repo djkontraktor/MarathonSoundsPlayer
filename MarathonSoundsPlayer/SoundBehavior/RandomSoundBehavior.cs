@@ -15,13 +15,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Used
 
-        public double Frequency_Hz
+        public double Period
         {
             get
             {
                 lock (mSync)
                 {
-                    return mFrequency_Hz;
+                    return mPeriod;
                 }
             }
             set
@@ -30,20 +30,20 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
                 lock (mSync)
                 {
-                    mFrequency_Hz = value;
+                    mPeriod = value;
                 }
 
                 WakeScheduler();
             }
         }
 
-        public double DeltaFrequency_Hz
+        public double DeltaPeriod
         {
             get
             {
                 lock (mSync)
                 {
-                    return mDeltaFrequency_Hz;
+                    return mDeltaPeriod;
                 }
             }
             set
@@ -52,20 +52,20 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
                 lock (mSync)
                 {
-                    mDeltaFrequency_Hz = Math.Max(0.0, value);
+                    mDeltaPeriod = Math.Max(0.0, value);
                 }
 
                 WakeScheduler();
             }
         }
 
-        public double DeltaFrequencyOffset_Hz
+        public double DeltaPeriodOffset
         {
             get
             {
                 lock (mSync)
                 {
-                    return mDeltaFrequencyOffset_Hz;
+                    return mDeltaPeriodOffset;
                 }
             }
             set
@@ -74,7 +74,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
                 lock (mSync)
                 {
-                    mDeltaFrequencyOffset_Hz = value;
+                    mDeltaPeriodOffset = value;
                 }
 
                 WakeScheduler();
@@ -94,9 +94,6 @@ namespace MarathonSoundsPlayer.SoundBehavior
         public double ExtendDelay_s { get; set; }
         public double RetractDelay_s { get; set; }
         public double Distance_WU { get; set; }
-        public double Period_s { get; set; }
-        public double DeltaPeriod_s { get; set; }
-        public double DeltaPeriodOffset_s { get; set; }
         public SoundSlot PlatformStartExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public SoundSlot PlatformStopExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public SoundSlot PlatformStartRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
@@ -109,11 +106,11 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Private Properties
 
-        private const double mMinimumEffectiveFrequency_Hz = 0.001;
-        private const double mMaximumEffectiveFrequency_Hz = 1000.0;
-        private double mFrequency_Hz;
-        private double mDeltaFrequency_Hz;
-        private double mDeltaFrequencyOffset_Hz;
+        private const double mMinimumEffectivePeriod = 0.1;
+        private const double mMaximumEffectivePeriod = 120.0;
+        private double mPeriod;
+        private double mDeltaPeriod;
+        private double mDeltaPeriodOffset;
         private MixerVoice mActiveVoice;
 
         #endregion
@@ -123,15 +120,15 @@ namespace MarathonSoundsPlayer.SoundBehavior
         public RandomSoundBehavior(RandomSoundProperties properties) :
             base(properties)
         {
-            ValidatePositiveFinite(properties.Frequency_Hz, nameof(properties.Frequency_Hz));
-            ValidateFinite(properties.DeltaFrequency_Hz, nameof(properties.DeltaFrequency_Hz));
-            ValidateFinite(properties.DeltaFrequencyOffset_Hz, nameof(properties.DeltaFrequencyOffset_Hz));
+            ValidatePositiveFinite(properties.Period, nameof(properties.Period));
+            ValidateFinite(properties.DeltaPeriod, nameof(properties.DeltaPeriod));
+            ValidateFinite(properties.DeltaPeriodOffset, nameof(properties.DeltaPeriodOffset));
 
             Effects.CollectionChanged += RandomEffects_CollectionChanged;
 
-            mFrequency_Hz = properties.Frequency_Hz;
-            mDeltaFrequency_Hz = Math.Max(0.0, properties.DeltaFrequency_Hz);
-            mDeltaFrequencyOffset_Hz = properties.DeltaFrequencyOffset_Hz;
+            mPeriod = properties.Period;
+            mDeltaPeriod = Math.Max(0.0, properties.DeltaPeriod);
+            mDeltaPeriodOffset = properties.DeltaPeriodOffset;
         }
 
         #endregion
@@ -497,23 +494,21 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         private TimeSpan GetNextTriggerDelay()
         {
-            double baseFrequency_Hz;
-            double randomFrequency_Hz;
-            double frequencyOffset_Hz;
+            double basePeriod;
+            double randomPeriod;
+            double randomPeriodOffset;
 
             lock (mSync)
             {
-                baseFrequency_Hz = mFrequency_Hz;
-                randomFrequency_Hz = mDeltaFrequency_Hz;
-                frequencyOffset_Hz = mDeltaFrequencyOffset_Hz;
+                basePeriod = mPeriod;
+                randomPeriod = mDeltaPeriod;
+                randomPeriodOffset = mDeltaPeriodOffset;
             }
 
-            double effectiveFrequency_Hz = baseFrequency_Hz + frequencyOffset_Hz + NextRandomSignedValue(randomFrequency_Hz);
-            effectiveFrequency_Hz = Clamp(effectiveFrequency_Hz, mMinimumEffectiveFrequency_Hz, mMaximumEffectiveFrequency_Hz);
+            double effectivePeriod = basePeriod + randomPeriod + NextRandomSignedValue(randomPeriodOffset);
+            effectivePeriod = Clamp(effectivePeriod, mMinimumEffectivePeriod, mMaximumEffectivePeriod);
 
-            double delay_s = 1.0 / effectiveFrequency_Hz;
-
-            return TimeSpan.FromSeconds(delay_s);
+            return TimeSpan.FromSeconds(effectivePeriod);
         }
 
         private void WakeScheduler()

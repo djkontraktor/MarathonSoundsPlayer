@@ -7,15 +7,15 @@ namespace MarathonSoundsPlayer.SoundProperties
     public class RandomSoundProperties : EnvironmentalSoundProperties
     {
 
-        public double Frequency_Hz { get; set; }
-        public double DeltaFrequency_Hz { get; set; }
-        public double DeltaFrequencyOffset_Hz { get; set; }
+        public double Period { get; set; }
+        public double DeltaPeriod { get; set; }
+        public double DeltaPeriodOffset { get; set; }
 
         public RandomSoundProperties(SoundEngine soundEngine, SoundSlot soundSlot,
             double volume, double deltaVolume, double deltaVolumeOffset,
             double pitch, double deltaPitch, double deltaPitchOffset,
             double pan, double deltaPan, double deltaPanOffset,
-            double frequency_Hz, double deltaFrequency_Hz, double deltaFrequencyOffset_Hz,
+            double period, double deltaPeriod, double deltaPeriodOffset,
             ObservableCollection<IAudioEffect> effects) :
             base(soundEngine, soundSlot,
                 volume, deltaVolume, deltaVolumeOffset,
@@ -23,9 +23,9 @@ namespace MarathonSoundsPlayer.SoundProperties
                 pan, deltaPan, deltaPanOffset,
                 effects)
         {
-            Frequency_Hz = frequency_Hz;
-            DeltaFrequency_Hz = deltaFrequency_Hz;
-            DeltaFrequencyOffset_Hz = deltaFrequencyOffset_Hz;
+            Period = period;
+            DeltaPeriod = deltaPeriod;
+            DeltaPeriodOffset = deltaPeriodOffset;
         }
     }
 }

@@ -308,9 +308,9 @@ namespace MarathonSoundsPlayer.SoundBehavior
         public double Pan { get; set; }
         public double DeltaPan { get; set; }
         public double DeltaPanOffset { get; set; }
-        public double Frequency_Hz { get; set; }
-        public double DeltaFrequency_Hz { get; set; }
-        public double DeltaFrequencyOffset_Hz { get; set; }
+        public double Period { get; set; }
+        public double DeltaPeriod { get; set; }
+        public double DeltaPeriodOffset { get; set; }
 
         #endregion
 

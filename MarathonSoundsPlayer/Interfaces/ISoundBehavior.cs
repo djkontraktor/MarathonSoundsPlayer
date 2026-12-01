@@ -31,9 +31,9 @@ namespace MarathonSoundsPlayer.Interfaces
         double DeltaPanOffset { get; set; }
         bool Playing { get; }
         // Random Sounds
-        double Frequency_Hz { get; set; }
-        double DeltaFrequency_Hz { get; set; }
-        double DeltaFrequencyOffset_Hz { get; set; }
+        double Period { get; set; }
+        double DeltaPeriod { get; set; }
+        double DeltaPeriodOffset { get; set; }
         // Platform Sounds
         double ExtendedVolume { get; set; }
         double RetractedVolume { get; set; }

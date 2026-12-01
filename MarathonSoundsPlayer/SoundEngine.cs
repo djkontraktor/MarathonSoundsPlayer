@@ -387,9 +387,9 @@ namespace MarathonSoundsPlayer
                         new XElement("Pan", FormatDouble(soundSource.SoundBehavior.Pan)),
                         new XElement("DeltaPan", FormatDouble(soundSource.SoundBehavior.DeltaPan)),
                         new XElement("DeltaPanOffset", FormatDouble(soundSource.SoundBehavior.DeltaPanOffset)),
-                        new XElement("Frequency_Hz", FormatDouble(soundSource.SoundBehavior.Frequency_Hz)),
-                        new XElement("DeltaFrequency_Hz", FormatDouble(soundSource.SoundBehavior.DeltaFrequency_Hz)),
-                        new XElement("DeltaFrequencyOffset_Hz", FormatDouble(soundSource.SoundBehavior.DeltaFrequencyOffset_Hz))));
+                        new XElement("Period", FormatDouble(soundSource.SoundBehavior.Period)),
+                        new XElement("DeltaPeriod", FormatDouble(soundSource.SoundBehavior.DeltaPeriod)),
+                        new XElement("DeltaPeriodOffset", FormatDouble(soundSource.SoundBehavior.DeltaPeriodOffset))));
             }
 
             XDocument document = new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement("Soundscape", new XElement("SoundsFilePath", mSoundsFilePath), sourcesElement));

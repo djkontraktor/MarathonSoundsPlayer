@@ -14,9 +14,9 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Unused ISoundBehavior Members
 
-        public double Frequency_Hz { get; set; }
-        public double DeltaFrequency_Hz { get; set; }
-        public double DeltaFrequencyOffset_Hz { get; set; }
+        public double Period { get; set; }
+        public double DeltaPeriod { get; set; }
+        public double DeltaPeriodOffset { get; set; }
         public double ExtendedVolume { get; set; }
         public double RetractedVolume { get; set; }
         public double ExtendedPan { get; set; }
