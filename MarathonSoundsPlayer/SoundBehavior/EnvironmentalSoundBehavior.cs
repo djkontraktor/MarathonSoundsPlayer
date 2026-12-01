@@ -1,6 +1,5 @@
 ﻿using MarathonFileUtils.Sounds.DataStructures;
 using MarathonSoundsPlayer.SoundProperties;
-using NAudio.Effects;
 
 namespace MarathonSoundsPlayer.SoundBehavior
 {
@@ -40,13 +39,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double RandomVolume
+        public double DeltaVolume
         {
             get
             {
                 lock (mSync)
                 {
-                    return mRandomVolume;
+                    return mDeltaVolume;
                 }
             }
             set
@@ -55,18 +54,18 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     ThrowIfDisposed();
                     ValidateFinite(value, nameof(value));
-                    mRandomVolume = Math.Max(0.0, value);
+                    mDeltaVolume = Math.Max(0.0, value);
                 }
             }
         }
 
-        public double RandomVolumeOffset
+        public double DeltaVolumeOffset
         {
             get
             {
                 lock (mSync)
                 {
-                    return mRandomVolumeOffset;
+                    return mDeltaVolumeOffset;
                 }
             }
             set
@@ -75,18 +74,18 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     ThrowIfDisposed();
                     ValidateFinite(value, nameof(value));
-                    mRandomVolumeOffset = value;
+                    mDeltaVolumeOffset = value;
                 }
             }
         }
 
-        public double RandomPitch
+        public double DeltaPitch
         {
             get
             {
                 lock (mSync)
                 {
-                    return mRandomPitch;
+                    return mDeltaPitch;
                 }
             }
             set
@@ -95,18 +94,18 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     ThrowIfDisposed();
                     ValidateFinite(value, nameof(value));
-                    mRandomPitch = Math.Max(0.0, value);
+                    mDeltaPitch = Math.Max(0.0, value);
                 }
             }
         }
 
-        public double RandomPitchOffset
+        public double DeltaPitchOffset
         {
             get
             {
                 lock (mSync)
                 {
-                    return mRandomPitchOffset;
+                    return mDeltaPitchOffset;
                 }
             }
             set
@@ -115,7 +114,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     ThrowIfDisposed();
                     ValidateFinite(value, nameof(value));
-                    mRandomPitchOffset = value;
+                    mDeltaPitchOffset = value;
                 }
             }
         }
@@ -139,13 +138,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double RandomPan
+        public double DeltaPan
         {
             get
             {
                 lock (mSync)
                 {
-                    return mRandomPan;
+                    return mDeltaPan;
                 }
             }
             set
@@ -154,18 +153,18 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     ThrowIfDisposed();
                     ValidateFinite(value, nameof(value));
-                    mRandomPan = Math.Max(0.0, value);
+                    mDeltaPan = Math.Max(0.0, value);
                 }
             }
         }
 
-        public double RandomPanOffset
+        public double DeltaPanOffset
         {
             get
             {
                 lock (mSync)
                 {
-                    return mRandomPanOffset;
+                    return mDeltaPanOffset;
                 }
             }
             set
@@ -174,7 +173,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     ThrowIfDisposed();
                     ValidateFinite(value, nameof(value));
-                    mRandomPanOffset = value;
+                    mDeltaPanOffset = value;
                 }
             }
         }
@@ -198,13 +197,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
         protected SoundSourceType mSourceType;
         protected SoundSlot mCurrentSound;
         protected double mVolume;
-        protected double mRandomVolume;
-        protected double mRandomVolumeOffset;
-        protected double mRandomPitch;
-        protected double mRandomPitchOffset;
+        protected double mDeltaVolume;
+        protected double mDeltaVolumeOffset;
+        protected double mDeltaPitch;
+        protected double mDeltaPitchOffset;
         protected double mPan;
-        protected double mRandomPan;
-        protected double mRandomPanOffset;
+        protected double mDeltaPan;
+        protected double mDeltaPanOffset;
 
         #endregion
 
@@ -218,23 +217,23 @@ namespace MarathonSoundsPlayer.SoundBehavior
             mCurrentSound = mSoundCatalog.First().Value;
 
             ValidateFinite(properties.Volume, nameof(properties.Volume));
-            ValidateFinite(properties.RandomVolume, nameof(properties.RandomVolume));
-            ValidateFinite(properties.RandomVolumeOffset, nameof(properties.RandomVolumeOffset));
-            ValidateFinite(properties.RandomPitch, nameof(properties.RandomPitch));
-            ValidateFinite(properties.RandomPitchOffset, nameof(properties.RandomPitchOffset));
-            ValidateFinite(properties.RandomPan, nameof(properties.RandomPan));
-            ValidateFinite(properties.RandomPanOffset, nameof(properties.RandomPanOffset));
+            ValidateFinite(properties.DeltaVolume, nameof(properties.DeltaVolume));
+            ValidateFinite(properties.DeltaVolumeOffset, nameof(properties.DeltaVolumeOffset));
+            ValidateFinite(properties.DeltaPitch, nameof(properties.DeltaPitch));
+            ValidateFinite(properties.DeltaPitchOffset, nameof(properties.DeltaPitchOffset));
+            ValidateFinite(properties.DeltaPan, nameof(properties.DeltaPan));
+            ValidateFinite(properties.DeltaPanOffset, nameof(properties.DeltaPanOffset));
 
             mVolume = ClampFinite(properties.Volume, 0.0, 1.0, nameof(properties.Volume));
-            mRandomVolume = Math.Max(0.0, properties.RandomVolume);
-            mRandomVolumeOffset = properties.RandomVolumeOffset;
+            mDeltaVolume = Math.Max(0.0, properties.DeltaVolume);
+            mDeltaVolumeOffset = properties.DeltaVolumeOffset;
 
-            mRandomPitch = Math.Max(0.0, properties.RandomPitch);
-            mRandomPitchOffset = properties.RandomPitchOffset;
+            mDeltaPitch = Math.Max(0.0, properties.DeltaPitch);
+            mDeltaPitchOffset = properties.DeltaPitchOffset;
 
             mPan = ClampFinite(properties.Pan, -1.0, 1.0, nameof(properties.Pan));
-            mRandomPan = Math.Max(0.0, properties.RandomPan);
-            mRandomPanOffset = properties.RandomPanOffset;
+            mDeltaPan = Math.Max(0.0, properties.DeltaPan);
+            mDeltaPanOffset = properties.DeltaPanOffset;
         }
 
         #endregion
@@ -243,9 +242,9 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         protected PlaybackParameters CreateRandomPlaybackParameters()
         {
-            double randomizedVolume = Clamp(mVolume + mRandomVolumeOffset + GetRandomSignedValueUnsafe(mRandomVolume), 0.0, 1.0);
-            double randomizedPitch = Clamp(mPitch + mRandomPitchOffset + GetRandomSignedValueUnsafe(mRandomPitch), mMinimumPitch, mMaximumPitch);
-            double randomizedPan = Clamp(mPan + mRandomPanOffset + GetRandomSignedValueUnsafe(mRandomPan), -1.0, 1.0);
+            double randomizedVolume = Clamp(mVolume + mDeltaVolumeOffset + GetRandomSignedValueUnsafe(mDeltaVolume), 0.0, 1.0);
+            double randomizedPitch = Clamp(mPitch + mDeltaPitchOffset + GetRandomSignedValueUnsafe(mDeltaPitch), mMinimumPitch, mMaximumPitch);
+            double randomizedPan = Clamp(mPan + mDeltaPanOffset + GetRandomSignedValueUnsafe(mDeltaPan), -1.0, 1.0);
 
             return new PlaybackParameters
             {

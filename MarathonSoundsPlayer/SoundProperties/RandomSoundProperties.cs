@@ -8,15 +8,24 @@ namespace MarathonSoundsPlayer.SoundProperties
     {
 
         public double Frequency_Hz { get; set; }
-        public double RandomFrequency_Hz { get; set; }
-        public double RandomFrequencyOffset_Hz { get; set; }
+        public double DeltaFrequency_Hz { get; set; }
+        public double DeltaFrequencyOffset_Hz { get; set; }
 
-        public RandomSoundProperties(SoundEngine soundEngine, SoundSlot soundSlot, double volume, double randomVolume, double randomVolumeOffset, double pitch, double randomPitch, double randomPitchOffset, double pan, double randomPan, double randomPanOffset, double frequency_Hz, double randomFrequency_Hz, double randomFrequencyOffset_Hz, ObservableCollection<IAudioEffect> effects) :
-            base(soundEngine, soundSlot, volume, randomVolume, randomVolumeOffset, pitch, randomPitch, randomPitchOffset, pan, randomPan, randomPanOffset, effects)
+        public RandomSoundProperties(SoundEngine soundEngine, SoundSlot soundSlot,
+            double volume, double deltaVolume, double deltaVolumeOffset,
+            double pitch, double deltaPitch, double deltaPitchOffset,
+            double pan, double deltaPan, double deltaPanOffset,
+            double frequency_Hz, double deltaFrequency_Hz, double deltaFrequencyOffset_Hz,
+            ObservableCollection<IAudioEffect> effects) :
+            base(soundEngine, soundSlot,
+                volume, deltaVolume, deltaVolumeOffset,
+                pitch, deltaPitch, deltaPitchOffset,
+                pan, deltaPan, deltaPanOffset,
+                effects)
         {
             Frequency_Hz = frequency_Hz;
-            RandomFrequency_Hz = randomFrequency_Hz;
-            RandomFrequencyOffset_Hz = randomFrequencyOffset_Hz;
+            DeltaFrequency_Hz = deltaFrequency_Hz;
+            DeltaFrequencyOffset_Hz = deltaFrequencyOffset_Hz;
         }
     }
 }

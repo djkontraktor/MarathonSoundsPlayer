@@ -37,13 +37,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double RandomFrequency_Hz
+        public double DeltaFrequency_Hz
         {
             get
             {
                 lock (mSync)
                 {
-                    return mRandomFrequency_Hz;
+                    return mDeltaFrequency_Hz;
                 }
             }
             set
@@ -52,20 +52,20 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
                 lock (mSync)
                 {
-                    mRandomFrequency_Hz = Math.Max(0.0, value);
+                    mDeltaFrequency_Hz = Math.Max(0.0, value);
                 }
 
                 WakeScheduler();
             }
         }
 
-        public double RandomFrequencyOffset_Hz
+        public double DeltaFrequencyOffset_Hz
         {
             get
             {
                 lock (mSync)
                 {
-                    return mRandomFrequencyOffset_Hz;
+                    return mDeltaFrequencyOffset_Hz;
                 }
             }
             set
@@ -74,7 +74,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
                 lock (mSync)
                 {
-                    mRandomFrequencyOffset_Hz = value;
+                    mDeltaFrequencyOffset_Hz = value;
                 }
 
                 WakeScheduler();
@@ -95,8 +95,8 @@ namespace MarathonSoundsPlayer.SoundBehavior
         public double RetractDelay_s { get; set; }
         public double Distance_WU { get; set; }
         public double Period_s { get; set; }
-        public double RandomPeriod_s { get; set; }
-        public double RandomPeriodOffset_s { get; set; }
+        public double DeltaPeriod_s { get; set; }
+        public double DeltaPeriodOffset_s { get; set; }
         public SoundSlot PlatformStartExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public SoundSlot PlatformStopExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public SoundSlot PlatformStartRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
@@ -112,8 +112,8 @@ namespace MarathonSoundsPlayer.SoundBehavior
         private const double mMinimumEffectiveFrequency_Hz = 0.001;
         private const double mMaximumEffectiveFrequency_Hz = 1000.0;
         private double mFrequency_Hz;
-        private double mRandomFrequency_Hz;
-        private double mRandomFrequencyOffset_Hz;
+        private double mDeltaFrequency_Hz;
+        private double mDeltaFrequencyOffset_Hz;
         private MixerVoice mActiveVoice;
 
         #endregion
@@ -124,14 +124,14 @@ namespace MarathonSoundsPlayer.SoundBehavior
             base(properties)
         {
             ValidatePositiveFinite(properties.Frequency_Hz, nameof(properties.Frequency_Hz));
-            ValidateFinite(properties.RandomFrequency_Hz, nameof(properties.RandomFrequency_Hz));
-            ValidateFinite(properties.RandomFrequencyOffset_Hz, nameof(properties.RandomFrequencyOffset_Hz));
+            ValidateFinite(properties.DeltaFrequency_Hz, nameof(properties.DeltaFrequency_Hz));
+            ValidateFinite(properties.DeltaFrequencyOffset_Hz, nameof(properties.DeltaFrequencyOffset_Hz));
 
             Effects.CollectionChanged += RandomEffects_CollectionChanged;
 
             mFrequency_Hz = properties.Frequency_Hz;
-            mRandomFrequency_Hz = Math.Max(0.0, properties.RandomFrequency_Hz);
-            mRandomFrequencyOffset_Hz = properties.RandomFrequencyOffset_Hz;
+            mDeltaFrequency_Hz = Math.Max(0.0, properties.DeltaFrequency_Hz);
+            mDeltaFrequencyOffset_Hz = properties.DeltaFrequencyOffset_Hz;
         }
 
         #endregion
@@ -504,8 +504,8 @@ namespace MarathonSoundsPlayer.SoundBehavior
             lock (mSync)
             {
                 baseFrequency_Hz = mFrequency_Hz;
-                randomFrequency_Hz = mRandomFrequency_Hz;
-                frequencyOffset_Hz = mRandomFrequencyOffset_Hz;
+                randomFrequency_Hz = mDeltaFrequency_Hz;
+                frequencyOffset_Hz = mDeltaFrequencyOffset_Hz;
             }
 
             double effectiveFrequency_Hz = baseFrequency_Hz + frequencyOffset_Hz + NextRandomSignedValue(randomFrequency_Hz);

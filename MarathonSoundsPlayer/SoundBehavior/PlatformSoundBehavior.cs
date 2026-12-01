@@ -301,16 +301,16 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         public SoundSlot CurrentSound { get; set; }
         public double Volume { get; set; }
-        public double RandomVolume { get; set; }
-        public double RandomVolumeOffset { get; set; }
-        public double RandomPitch { get; set; }
-        public double RandomPitchOffset { get; set; }
+        public double DeltaVolume { get; set; }
+        public double DeltaVolumeOffset { get; set; }
+        public double DeltaPitch { get; set; }
+        public double DeltaPitchOffset { get; set; }
         public double Pan { get; set; }
-        public double RandomPan { get; set; }
-        public double RandomPanOffset { get; set; }
+        public double DeltaPan { get; set; }
+        public double DeltaPanOffset { get; set; }
         public double Frequency_Hz { get; set; }
-        public double RandomFrequency_Hz { get; set; }
-        public double RandomFrequencyOffset_Hz { get; set; }
+        public double DeltaFrequency_Hz { get; set; }
+        public double DeltaFrequencyOffset_Hz { get; set; }
 
         #endregion
 

@@ -22,18 +22,18 @@ namespace MarathonSoundsPlayer.Interfaces
         void Stop();
         // Ambient/Random Sounds
         double Volume { get; set; }
-        double RandomVolume { get; set; }
-        double RandomVolumeOffset { get; set; }
-        double RandomPitch { get; set; }
-        double RandomPitchOffset { get; set; }
+        double DeltaVolume { get; set; }
+        double DeltaVolumeOffset { get; set; }
+        double DeltaPitch { get; set; }
+        double DeltaPitchOffset { get; set; }
         double Pan { get; set; }
-        double RandomPan { get; set; }
-        double RandomPanOffset { get; set; }
+        double DeltaPan { get; set; }
+        double DeltaPanOffset { get; set; }
         bool Playing { get; }
         // Random Sounds
         double Frequency_Hz { get; set; }
-        double RandomFrequency_Hz { get; set; }
-        double RandomFrequencyOffset_Hz { get; set; }
+        double DeltaFrequency_Hz { get; set; }
+        double DeltaFrequencyOffset_Hz { get; set; }
         // Platform Sounds
         double ExtendedVolume { get; set; }
         double RetractedVolume { get; set; }

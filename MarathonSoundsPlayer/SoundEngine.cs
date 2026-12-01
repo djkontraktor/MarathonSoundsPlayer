@@ -379,17 +379,17 @@ namespace MarathonSoundsPlayer
                         new XElement("SourceType", sourceType.ToString()),
                         new XElement("SoundSlotIndex", soundSource.SoundBehavior.CurrentSound.ID.Index),
                         new XElement("Volume", FormatDouble(soundSource.SoundBehavior.Volume)),
-                        new XElement("RandomVolume", FormatDouble(soundSource.SoundBehavior.RandomVolume)),
-                        new XElement("RandomVolumeOffset", FormatDouble(soundSource.SoundBehavior.RandomVolumeOffset)),
+                        new XElement("DeltaVolume", FormatDouble(soundSource.SoundBehavior.DeltaVolume)),
+                        new XElement("DeltaVolumeOffset", FormatDouble(soundSource.SoundBehavior.DeltaVolumeOffset)),
                         new XElement("Pitch", FormatDouble(soundSource.SoundBehavior.Pitch)),
-                        new XElement("RandomPitch", FormatDouble(soundSource.SoundBehavior.RandomPitch)),
-                        new XElement("RandomPitchOffset", FormatDouble(soundSource.SoundBehavior.RandomPitchOffset)),
+                        new XElement("DeltaPitch", FormatDouble(soundSource.SoundBehavior.DeltaPitch)),
+                        new XElement("DeltaPitchOffset", FormatDouble(soundSource.SoundBehavior.DeltaPitchOffset)),
                         new XElement("Pan", FormatDouble(soundSource.SoundBehavior.Pan)),
-                        new XElement("RandomPan", FormatDouble(soundSource.SoundBehavior.RandomPan)),
-                        new XElement("RandomPanOffset", FormatDouble(soundSource.SoundBehavior.RandomPanOffset)),
+                        new XElement("DeltaPan", FormatDouble(soundSource.SoundBehavior.DeltaPan)),
+                        new XElement("DeltaPanOffset", FormatDouble(soundSource.SoundBehavior.DeltaPanOffset)),
                         new XElement("Frequency_Hz", FormatDouble(soundSource.SoundBehavior.Frequency_Hz)),
-                        new XElement("RandomFrequency_Hz", FormatDouble(soundSource.SoundBehavior.RandomFrequency_Hz)),
-                        new XElement("RandomFrequencyOffset_Hz", FormatDouble(soundSource.SoundBehavior.RandomFrequencyOffset_Hz))));
+                        new XElement("DeltaFrequency_Hz", FormatDouble(soundSource.SoundBehavior.DeltaFrequency_Hz)),
+                        new XElement("DeltaFrequencyOffset_Hz", FormatDouble(soundSource.SoundBehavior.DeltaFrequencyOffset_Hz))));
             }
 
             XDocument document = new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement("Soundscape", new XElement("SoundsFilePath", mSoundsFilePath), sourcesElement));

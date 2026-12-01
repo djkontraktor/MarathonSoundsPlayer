@@ -15,8 +15,8 @@ namespace MarathonSoundsPlayer.SoundBehavior
         #region Unused ISoundBehavior Members
 
         public double Frequency_Hz { get; set; }
-        public double RandomFrequency_Hz { get; set; }
-        public double RandomFrequencyOffset_Hz { get; set; }
+        public double DeltaFrequency_Hz { get; set; }
+        public double DeltaFrequencyOffset_Hz { get; set; }
         public double ExtendedVolume { get; set; }
         public double RetractedVolume { get; set; }
         public double ExtendedPan { get; set; }
@@ -27,8 +27,8 @@ namespace MarathonSoundsPlayer.SoundBehavior
         public double RetractDelay_s { get; set; }
         public double Distance_WU { get; set; }
         public double Period_s { get; set; }
-        public double RandomPeriod_s { get; set; }
-        public double RandomPeriodOffset_s { get; set; }
+        public double DeltaPeriod_s { get; set; }
+        public double DeltaPeriodOffset_s { get; set; }
         public SoundSlot PlatformStartExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public SoundSlot PlatformStopExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public SoundSlot PlatformStartRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
@@ -209,9 +209,9 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         private PlaybackParameters CreateRandomPlaybackParameters()
         {
-            double randomizedVolume = Clamp(mVolume + mRandomVolumeOffset + GetRandomSignedValueUnsafe(mRandomVolume), 0.0, 1.0);
-            double randomizedPitch = Clamp(mPitch + mRandomPitchOffset + GetRandomSignedValueUnsafe(mRandomPitch), mMinimumPitch, mMaximumPitch);
-            double randomizedPan = Clamp(mPan + mRandomPanOffset + GetRandomSignedValueUnsafe(mRandomPan), -1.0, 1.0);
+            double randomizedVolume = Clamp(mVolume + mDeltaVolumeOffset + GetRandomSignedValueUnsafe(mDeltaVolume), 0.0, 1.0);
+            double randomizedPitch = Clamp(mPitch + mDeltaPitchOffset + GetRandomSignedValueUnsafe(mDeltaPitch), mMinimumPitch, mMaximumPitch);
+            double randomizedPan = Clamp(mPan + mDeltaPanOffset + GetRandomSignedValueUnsafe(mDeltaPan), -1.0, 1.0);
 
             return new PlaybackParameters
             {
