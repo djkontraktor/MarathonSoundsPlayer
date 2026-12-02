@@ -339,7 +339,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Constructor
 
-        public PlatformSoundBehavior(SoundPropertiesPlatform properties) :
+        public PlatformSoundBehavior(PlatformSoundProperties properties) :
             base(properties)
         {
             ArgumentNullException.ThrowIfNull(properties.PlatformStartExtendSound);

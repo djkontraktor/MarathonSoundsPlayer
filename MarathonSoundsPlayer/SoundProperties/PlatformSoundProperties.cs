@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 
 namespace MarathonSoundsPlayer.SoundProperties
 {
-    public class SoundPropertiesPlatform : SoundPropertiesBase
+    public class PlatformSoundProperties : SoundPropertiesBase
     {
 
         public SoundSlot PlatformStartExtendSound { get; set; }
@@ -22,7 +22,7 @@ namespace MarathonSoundsPlayer.SoundProperties
         public double RetractDelay_s { get; set; }
         public double Distance_WU { get; set; }
 
-        public SoundPropertiesPlatform(SoundEngine soundEngine,
+        public PlatformSoundProperties(SoundEngine soundEngine,
             SoundSlot platformStartExtendSound, SoundSlot platformStartRetractSound, SoundSlot platformStopExtendSound, SoundSlot platformStopRetractSound, SoundSlot platformRunningSound,
             double extendedVolume, double retractedVolume, double pitch, double extendedPan, double retractedPan, double extendSpeed_WU_s, double retractSpeed_WU_s, double extendDelay_s, double retractDelay_s, double distance_WU, ObservableCollection<IAudioEffect> effects) : base(soundEngine, pitch, effects)
         {
