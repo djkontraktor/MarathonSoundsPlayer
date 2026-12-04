@@ -288,6 +288,8 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #endregion
 
+        #region Private Members
+
         private bool ProcessStartDelay(ref float availableSeconds)
         {
             if (!ConsumeDelay(ref availableSeconds))
@@ -376,6 +378,8 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 callback();
             }
         }
+
+        #endregion
 
     }
 }

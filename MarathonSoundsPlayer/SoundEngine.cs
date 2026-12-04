@@ -2,12 +2,8 @@
 using MarathonFileUtils.Sounds.DataStructures;
 using MarathonFileUtils.Sounds.SoundsFiles;
 using MarathonSoundsPlayer.Interfaces;
-using MarathonSoundsPlayer.SoundBehavior;
-using MarathonSoundsPlayer.SoundProperties;
-using NAudio.Effects;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
