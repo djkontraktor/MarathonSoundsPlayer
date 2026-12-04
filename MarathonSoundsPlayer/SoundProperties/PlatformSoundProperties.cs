@@ -12,19 +12,26 @@ namespace MarathonSoundsPlayer.SoundProperties
         public SoundSlot PlatformStopExtendSound { get; set; }
         public SoundSlot PlatformStopRetractSound { get; set; }
         public SoundSlot PlatformRunningSound { get; set; }
-        public double ExtendedVolume { get; set; }
-        public double RetractedVolume { get; set; }
-        public double ExtendedPan { get; set; }
-        public double RetractedPan { get; set; }
-        public double ExtendSpeed_WU_s { get; set; }
-        public double RetractSpeed_WU_s { get; set; }
-        public double ExtendDelay_s { get; set; }
-        public double RetractDelay_s { get; set; }
-        public double Distance_WU { get; set; }
+        public float ExtendedVolume { get; set; }
+        public float RetractedVolume { get; set; }
+        public float ExtendedPan { get; set; }
+        public float RetractedPan { get; set; }
+        public float ExtendSpeed_WU_s { get; set; }
+        public float RetractSpeed_WU_s { get; set; }
+        public float ExtendDelay_s { get; set; }
+        public float RetractDelay_s { get; set; }
+        public float Distance_WU { get; set; }
 
         public PlatformSoundProperties(SoundEngine soundEngine,
             SoundSlot platformStartExtendSound, SoundSlot platformStartRetractSound, SoundSlot platformStopExtendSound, SoundSlot platformStopRetractSound, SoundSlot platformRunningSound,
-            double extendedVolume, double retractedVolume, double pitch, double extendedPan, double retractedPan, double extendSpeed_WU_s, double retractSpeed_WU_s, double extendDelay_s, double retractDelay_s, double distance_WU, ObservableCollection<IAudioEffect> effects) : base(soundEngine, pitch, effects)
+            float extendedVolume, float retractedVolume,
+            float pitch,
+            float extendedPan, float retractedPan,
+            float extendSpeed_WU_s, float retractSpeed_WU_s,
+            float extendDelay_s, float retractDelay_s,
+            float distance_WU,
+            ObservableCollection<IAudioEffect> effects) :
+            base(soundEngine, pitch, effects)
         {
             PlatformStartExtendSound = platformStartExtendSound;
             PlatformStartRetractSound = platformStartRetractSound;

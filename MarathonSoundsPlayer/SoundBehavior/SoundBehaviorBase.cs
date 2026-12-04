@@ -8,7 +8,7 @@ using System.Collections.ObjectModel;
 
 namespace MarathonSoundsPlayer.SoundBehavior
 {
-    public abstract class SoundBehaviorBase
+    public abstract class SoundBehaviorBase : NotifyPropertyChangedBase
     {
 
         #region Public Properties
@@ -21,19 +21,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public Dictionary<string, SoundSlot> SoundCatalog
-        {
-            get
-            {
-                return mSoundCatalog;
-            }
-            set
-            {
-                mSoundCatalog = value;
-            }
-        }
-
-        public double Pitch
+        public float Pitch
         {
             get
             {
@@ -52,13 +40,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public bool Playing
+        public bool Active
         {
             get
             {
                 lock (mSync)
                 {
-                    return mPlaying && !mDisposed;
+                    return mActive && !mDisposed;
                 }
             }
         }
@@ -70,15 +58,14 @@ namespace MarathonSoundsPlayer.SoundBehavior
         #region Protected Properties
 
         protected SoundsFileFormat mFormat;
-        protected Dictionary<string, SoundSlot> mSoundCatalog = new Dictionary<string, SoundSlot>();
-        protected const double mMinimumPitch = 0.5;
-        protected const double mMaximumPitch = 2.0;
-        protected double mPitch;
+        protected const float mMinimumPitch = 0.5f;
+        protected const float mMaximumPitch = 2.0f;
+        protected float mPitch;
         protected readonly object mSync = new object();
         protected readonly Random mRng = new Random();
         protected SoundEngine mSoundEngine;
         protected bool mDisposed;
-        protected bool mPlaying;
+        protected bool mActive;
         protected CancellationTokenSource mSchedulerCancellation;
         protected Task mSchedulerTask;
 
@@ -143,32 +130,32 @@ namespace MarathonSoundsPlayer.SoundBehavior
             return list[mRng.Next(list.Count)];
         }
 
-        protected double GetRandomSignedValueUnsafe(double amount)
+        protected float GetRandomSignedValueUnsafe(float amount)
         {
-            if (amount <= 0.0)
+            if (amount <= 0.0f)
             {
-                return 0.0;
+                return 0.0f;
             }
 
-            return ((mRng.NextDouble() * 2.0) - 1.0) * amount;
+            return ((mRng.NextSingle() * 2.0f) - 1.0f) * amount;
         }
 
-        protected double NextRandomSignedValue(double amount)
+        protected float NextRandomSignedValue(float amount)
         {
             lock (mSync)
             {
                 ValidateFinite(amount, nameof(amount));
 
-                if (amount <= 0.0)
+                if (amount <= 0.0f)
                 {
-                    return 0.0;
+                    return 0.0f;
                 }
 
-                return ((mRng.NextDouble() * 2.0) - 1.0) * amount;
+                return ((mRng.NextSingle() * 2.0f) - 1.0f) * amount;
             }
         }
 
-        protected static double Clamp(double value, double minimum, double maximum)
+        protected static float Clamp(float value, float minimum, float maximum)
         {
             if (value < minimum)
             {
@@ -183,25 +170,25 @@ namespace MarathonSoundsPlayer.SoundBehavior
             return value;
         }
 
-        protected static double ClampFinite(double value, double minimum, double maximum, string parameterName)
+        protected static float ClampFinite(float value, float minimum, float maximum, string parameterName)
         {
             ValidateFinite(value, parameterName);
             return Clamp(value, minimum, maximum);
         }
 
-        protected static void ValidateFinite(double value, string parameterName)
+        protected static void ValidateFinite(float value, string parameterName)
         {
-            if (double.IsNaN(value) || double.IsInfinity(value))
+            if (float.IsNaN(value) || float.IsInfinity(value))
             {
                 throw new ArgumentOutOfRangeException(parameterName, "The value must be a finite number.");
             }
         }
 
-        protected static void ValidatePositiveFinite(double value, string parameterName)
+        protected static void ValidatePositiveFinite(float value, string parameterName)
         {
             ValidateFinite(value, parameterName);
 
-            if (value <= 0.0)
+            if (value <= 0.0f)
             {
                 throw new ArgumentOutOfRangeException(parameterName, "Value must be greater than zero.");
             }

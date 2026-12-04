@@ -271,21 +271,21 @@ namespace MarathonSoundsPlayer
 
             foreach (XElement sourceElement in sourcesElement.Elements("SoundSource"))
             {
-                SoundSourceType sourceType = ReadEnum<SoundSourceType>(sourceElement, "SourceType");
+                //SoundSourceType sourceType = ReadEnum<SoundSourceType>(sourceElement, "SourceType");
 
                 int soundSlotIndex = ReadInt32(sourceElement, "SoundSlotIndex");
-                double volume = ReadDouble(sourceElement, "Volume");
-                double randomVolume = ReadDouble(sourceElement, "RandomVolume");
-                double randomVolumeOffset = ReadDouble(sourceElement, "RandomVolumeOffset");
-                double pitch = ReadDouble(sourceElement, "Pitch");
-                double randomPitch = ReadDouble(sourceElement, "RandomPitch");
-                double randomPitchOffset = ReadDouble(sourceElement, "RandomPitchOffset");
-                double pan = ReadDouble(sourceElement, "Pan");
-                double randomPan = ReadDouble(sourceElement, "RandomPan");
-                double randomPanOffset = ReadDouble(sourceElement, "RandomPanOffset");
-                double frequency_Hz = ReadDouble(sourceElement, "Frequency_Hz");
-                double randomFrequency_Hz = ReadDouble(sourceElement, "RandomFrequency_Hz");
-                double randomFrequencyOffset_Hz = ReadDouble(sourceElement, "RandomFrequencyOffset_Hz");
+                float volume = ReadSingle(sourceElement, "Volume");
+                float randomVolume = ReadSingle(sourceElement, "RandomVolume");
+                float randomVolumeOffset = ReadSingle(sourceElement, "RandomVolumeOffset");
+                float pitch = ReadSingle(sourceElement, "Pitch");
+                float randomPitch = ReadSingle(sourceElement, "RandomPitch");
+                float randomPitchOffset = ReadSingle(sourceElement, "RandomPitchOffset");
+                float pan = ReadSingle(sourceElement, "Pan");
+                float randomPan = ReadSingle(sourceElement, "RandomPan");
+                float randomPanOffset = ReadSingle(sourceElement, "RandomPanOffset");
+                float frequency_Hz = ReadSingle(sourceElement, "Frequency_Hz");
+                float randomFrequency_Hz = ReadSingle(sourceElement, "RandomFrequency_Hz");
+                float randomFrequencyOffset_Hz = ReadSingle(sourceElement, "RandomFrequencyOffset_Hz");
 
                 SoundSlot soundSlot = SoundsFile.SoundSlots.Where(s => s.ID.Index == soundSlotIndex).First();
 
@@ -296,40 +296,40 @@ namespace MarathonSoundsPlayer
 
                 ISoundBehavior behavior;
 
-                switch (sourceType)
-                {
-                    case SoundSourceType.Ambient:
+                //switch (sourceType)
+                //{
+                //    case SoundSourceType.Ambient:
 
-                        EnvironmentalSoundProperties ambientProperties = new EnvironmentalSoundProperties(this, soundSlot, volume, randomVolume, randomVolumeOffset, pitch, randomPitch, randomPitchOffset, pan, randomPan, randomPanOffset, new ObservableCollection<IAudioEffect>());
-                        behavior = new AmbientSoundBehavior(ambientProperties);
+                //        AmbientSoundProperties ambientProperties = new AmbientSoundProperties(this, soundSlot, volume, randomVolume, randomVolumeOffset, pitch, randomPitch, randomPitchOffset, pan, randomPan, randomPanOffset, new ObservableCollection<IAudioEffect>());
+                //        behavior = new AmbientSoundBehavior(ambientProperties);
 
-                        break;
-                    case SoundSourceType.Random:
+                //        break;
+                //    case SoundSourceType.Random:
 
-                        RandomSoundProperties randomProperties = new RandomSoundProperties(this, soundSlot, volume, randomVolume, randomVolumeOffset, pitch, randomPitch, randomPitchOffset, pan, randomPan, randomPanOffset, frequency_Hz, randomFrequency_Hz, randomFrequencyOffset_Hz, new ObservableCollection<IAudioEffect>());
-                        behavior = new RandomSoundBehavior(randomProperties);
+                //        RandomSoundProperties randomProperties = new RandomSoundProperties(this, soundSlot, volume, randomVolume, randomVolumeOffset, pitch, randomPitch, randomPitchOffset, pan, randomPan, randomPanOffset, frequency_Hz, randomFrequency_Hz, randomFrequencyOffset_Hz, new ObservableCollection<IAudioEffect>());
+                //        behavior = new RandomSoundBehavior(randomProperties);
 
-                        break;
+                //        break;
 
-                    case SoundSourceType.Platform:
+                //    case SoundSourceType.Platform:
 
-                        PlatformSoundProperties platformProperties = new PlatformSoundProperties(this, soundSlot, soundSlot, soundSlot, soundSlot, soundSlot, volume, volume, pitch, pan, pan, 1, 1, 1, 1, 1, new ObservableCollection<IAudioEffect>());
-                        behavior = new PlatformSoundBehavior(platformProperties);
+                //        PlatformSoundProperties platformProperties = new PlatformSoundProperties(this, soundSlot, soundSlot, soundSlot, soundSlot, soundSlot, volume, volume, pitch, pan, pan, 1f, 1f, 1f, 1f, 1f, new ObservableCollection<IAudioEffect>());
+                //        behavior = new PlatformSoundBehavior(platformProperties);
 
-                        break;
+                //        break;
 
-                    default:
-                        throw new XmlException("Could not load a valid SourceType from .soundsource file.");
-                }
+                //    default:
+                //        throw new XmlException("Could not load a valid SourceType from .soundsource file.");
+                //}
 
                 /*
                  * Assign SourceType last if changing it can stop and restart
                  * the SoundSource. The newly created source should normally
                  * not be playing, but this order minimizes side effects.
                  */
-                SoundSource soundSource = new SoundSource(behavior);
+                //SoundSource soundSource = new SoundSource(behavior);
 
-                soundSources.Add(soundSource);
+                //soundSources.Add(soundSource);
             }
 
             return soundSources;
@@ -351,45 +351,40 @@ namespace MarathonSoundsPlayer
                     throw new InvalidDataException("The sound-source list contains a null item at index " + index.ToString(CultureInfo.InvariantCulture) + ".");
                 }
 
-                if (soundSource.SoundBehavior.CurrentSound == null)
-                {
-                    throw new InvalidDataException("The SoundSource at list index " + index.ToString(CultureInfo.InvariantCulture) + " does not have a CurrentSound.");
-                }
+                //SoundSourceType sourceType;
 
-                SoundSourceType sourceType;
+                //switch (soundSource.SoundBehavior)
+                //{
+                //    case (AmbientSoundBehavior amb):
+                //        sourceType = SoundSourceType.Ambient;
+                //        break;
+                //    case (RandomSoundBehavior rand):
+                //        sourceType = SoundSourceType.Random;
+                //        break;
+                //    case (PlatformSoundBehavior plat):
+                //        sourceType = SoundSourceType.Platform;
+                //        break;
+                //    default:
+                //        throw new InvalidDataException("This sound behavior has not yet been implemented.");
+                //}
 
-                switch (soundSource.SoundBehavior)
-                {
-                    case (AmbientSoundBehavior amb):
-                        sourceType = SoundSourceType.Ambient;
-                        break;
-                    case (RandomSoundBehavior rand):
-                        sourceType = SoundSourceType.Random;
-                        break;
-                    case (PlatformSoundBehavior plat):
-                        sourceType = SoundSourceType.Platform;
-                        break;
-                    default:
-                        throw new InvalidDataException("This sound behavior has not yet been implemented.");
-                }
-
-                sourcesElement.Add(
-                    new XElement(
-                        "SoundSource",
-                        new XElement("SourceType", sourceType.ToString()),
-                        new XElement("SoundSlotIndex", soundSource.SoundBehavior.CurrentSound.ID.Index),
-                        new XElement("Volume", FormatDouble(soundSource.SoundBehavior.Volume)),
-                        new XElement("DeltaVolume", FormatDouble(soundSource.SoundBehavior.DeltaVolume)),
-                        new XElement("DeltaVolumeOffset", FormatDouble(soundSource.SoundBehavior.DeltaVolumeOffset)),
-                        new XElement("Pitch", FormatDouble(soundSource.SoundBehavior.Pitch)),
-                        new XElement("DeltaPitch", FormatDouble(soundSource.SoundBehavior.DeltaPitch)),
-                        new XElement("DeltaPitchOffset", FormatDouble(soundSource.SoundBehavior.DeltaPitchOffset)),
-                        new XElement("Pan", FormatDouble(soundSource.SoundBehavior.Pan)),
-                        new XElement("DeltaPan", FormatDouble(soundSource.SoundBehavior.DeltaPan)),
-                        new XElement("DeltaPanOffset", FormatDouble(soundSource.SoundBehavior.DeltaPanOffset)),
-                        new XElement("Period", FormatDouble(soundSource.SoundBehavior.Period)),
-                        new XElement("DeltaPeriod", FormatDouble(soundSource.SoundBehavior.DeltaPeriod)),
-                        new XElement("DeltaPeriodOffset", FormatDouble(soundSource.SoundBehavior.DeltaPeriodOffset))));
+                //sourcesElement.Add(
+                //    new XElement(
+                //        "SoundSource",
+                //        new XElement("SourceType", sourceType.ToString()),
+                //        new XElement("SoundSlotIndex", soundSource.SoundBehavior.CurrentSound.ID.Index),
+                //        new XElement("Volume", FormatSingle(soundSource.SoundBehavior.Volume)),
+                //        new XElement("DeltaVolume", FormatSingle(soundSource.SoundBehavior.DeltaVolume)),
+                //        new XElement("DeltaVolumeOffset", FormatSingle(soundSource.SoundBehavior.DeltaVolumeOffset)),
+                //        new XElement("Pitch", FormatSingle(soundSource.SoundBehavior.Pitch)),
+                //        new XElement("DeltaPitch", FormatSingle(soundSource.SoundBehavior.DeltaPitch)),
+                //        new XElement("DeltaPitchOffset", FormatSingle(soundSource.SoundBehavior.DeltaPitchOffset)),
+                //        new XElement("Pan", FormatSingle(soundSource.SoundBehavior.Pan)),
+                //        new XElement("DeltaPan", FormatSingle(soundSource.SoundBehavior.DeltaPan)),
+                //        new XElement("DeltaPanOffset", FormatSingle(soundSource.SoundBehavior.DeltaPanOffset)),
+                //        new XElement("Period", FormatSingle(soundSource.SoundBehavior.Period)),
+                //        new XElement("DeltaPeriod", FormatSingle(soundSource.SoundBehavior.DeltaPeriod)),
+                //        new XElement("DeltaPeriodOffset", FormatSingle(soundSource.SoundBehavior.DeltaPeriodOffset))));
             }
 
             XDocument document = new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement("Soundscape", new XElement("SoundsFilePath", mSoundsFilePath), sourcesElement));
@@ -470,9 +465,9 @@ namespace MarathonSoundsPlayer
             }
         }
 
-        private static string FormatDouble(double value)
+        private static string FormatSingle(float value)
         {
-            if (double.IsNaN(value) || double.IsInfinity(value))
+            if (float.IsNaN(value) || float.IsInfinity(value))
             {
                 throw new InvalidDataException("A sound-source numeric value is not finite.");
             }
@@ -480,18 +475,18 @@ namespace MarathonSoundsPlayer
             return value.ToString("R", CultureInfo.InvariantCulture);
         }
 
-        private static double ReadDouble(XElement parent, string elementName)
+        private static float ReadSingle(XElement parent, string elementName)
         {
             string value = ReadRequiredValue(parent, elementName);
 
-            double result;
+            float result;
 
-            if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result))
+            if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result))
             {
                 throw CreateInvalidValueException(parent.Element(elementName), elementName, value);
             }
 
-            if (double.IsNaN(result) || double.IsInfinity(result))
+            if (float.IsNaN(result) || float.IsInfinity(result))
             {
                 throw CreateInvalidValueException(parent.Element(elementName), elementName, value);
             }

@@ -1,6 +1,42 @@
 ﻿namespace MarathonSoundsPlayer
 {
-    public enum SoundSourceType
+
+    public enum SoundPropertyName
+    {
+        Volume,
+        DeltaVolume,
+        DeltaVolumeOffset,
+        Pitch,
+        DeltaPitch,
+        DeltaPitchOffset,
+        Pan,
+        DeltaPan,
+        DeltaPanOffset,
+        Period,
+        DeltaPeriod,
+        DeltaPeriodOffset,
+        ExtendedVolume,
+        RetractedVolume,
+        ExtendedPan,
+        RetractedPan,
+        ExtendSpeed_WU_s,
+        RetractSpeed_WU_s,
+        ExtendDelay_s,
+        RetractDelay_s,
+        Distance_WU,
+    }
+
+    public enum SamplePropertyName
+    {
+        Sound,
+        PlatformStartExtendSound,
+        PlatformStopExtendSound,
+        PlatformStartRetractSound,
+        PlatformStopRetractSound,
+        PlatformRunningSound,
+    }
+
+    public enum SoundBehaviorType
     {
         Ambient,
         Random,

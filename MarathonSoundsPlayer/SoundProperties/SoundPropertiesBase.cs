@@ -7,7 +7,7 @@ namespace MarathonSoundsPlayer.SoundProperties
     public class SoundPropertiesBase
     {
         public SoundEngine SoundEngine { get; set; }
-        public double Pitch { get; set; }
+        public float Pitch { get; set; }
         public SoundsFileFormat Format
         {
             get
@@ -17,7 +17,7 @@ namespace MarathonSoundsPlayer.SoundProperties
         }
         public ObservableCollection<IAudioEffect> Effects { get; set; }
 
-        public SoundPropertiesBase(SoundEngine soundEngine, double pitch, ObservableCollection<IAudioEffect> effects)
+        public SoundPropertiesBase(SoundEngine soundEngine, float pitch, ObservableCollection<IAudioEffect> effects)
         {
             SoundEngine = soundEngine;
             Pitch = pitch;

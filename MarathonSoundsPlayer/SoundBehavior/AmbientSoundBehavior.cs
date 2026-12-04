@@ -5,40 +5,215 @@ using MarathonSoundsPlayer.SoundProperties;
 using NAudio.Effects;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 
 namespace MarathonSoundsPlayer.SoundBehavior
 {
-    public class AmbientSoundBehavior : EnvironmentalSoundBehavior, ISoundBehavior
+    public class AmbientSoundBehavior : SoundBehaviorBase, ISoundBehavior, IAmbientSoundBehavior
     {
 
-        #region Unused ISoundBehavior Members
+        #region Public Properties
 
-        public double Period { get; set; }
-        public double DeltaPeriod { get; set; }
-        public double DeltaPeriodOffset { get; set; }
-        public double ExtendedVolume { get; set; }
-        public double RetractedVolume { get; set; }
-        public double ExtendedPan { get; set; }
-        public double RetractedPan { get; set; }
-        public double ExtendSpeed_WU_s { get; set; }
-        public double RetractSpeed_WU_s { get; set; }
-        public double ExtendDelay_s { get; set; }
-        public double RetractDelay_s { get; set; }
-        public double Distance_WU { get; set; }
-        public double Period_s { get; set; }
-        public double DeltaPeriod_s { get; set; }
-        public double DeltaPeriodOffset_s { get; set; }
-        public SoundSlot PlatformStartExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public SoundSlot PlatformStopExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public SoundSlot PlatformStartRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public SoundSlot PlatformStopRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public SoundSlot PlatformRunningSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        public string SoundName
+        {
+            get
+            {
+                if (mSound == null)
+                {
+                    return "New Sound";
+                }
+                else
+                {
+                    return mSound.ID.Name;
+                }
+                
+            }
+        }
+
+        public SoundSlot Sound
+        {
+            get
+            {
+                return mSound;
+            }
+            set
+            {
+                mSound = value;
+            }
+        }
+
+        public float Volume
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mVolume;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    mVolume = ClampFinite(value, 0.0f, 1.0f, nameof(value));
+                }
+            }
+        }
+
+        public float DeltaVolume
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaVolume;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaVolume = Math.Max(0.0f, value);
+                }
+            }
+        }
+
+        public float DeltaVolumeOffset
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaVolumeOffset;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaVolumeOffset = value;
+                }
+            }
+        }
+
+        public float DeltaPitch
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaPitch;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaPitch = Math.Max(0.0f, value);
+                }
+            }
+        }
+
+        public float DeltaPitchOffset
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaPitchOffset;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaPitchOffset = value;
+                }
+            }
+        }
+
+        public float Pan
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mPan;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    mPan = ClampFinite(value, -1.0f, 1.0f, nameof(value));
+                }
+            }
+        }
+
+        public float DeltaPan
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaPan;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaPan = Math.Max(0.0f, value);
+                }
+            }
+        }
+
+        public float DeltaPanOffset
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaPanOffset;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaPanOffset = value;
+                }
+            }
+        }
 
         #endregion
 
         #region Private Properties
 
+        protected SoundSlot mSound;
+        protected float mVolume;
+        protected float mDeltaVolume;
+        protected float mDeltaVolumeOffset;
+        protected float mDeltaPitch;
+        protected float mDeltaPitchOffset;
+        protected float mPan;
+        protected float mDeltaPan;
+        protected float mDeltaPanOffset;
         private ContinuousRandomSampleProvider mAmbientProvider;
         private EffectChain mAmbientEffectChain;
 
@@ -46,9 +221,64 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Constructor
 
-        public AmbientSoundBehavior(EnvironmentalSoundProperties properties) :
+        public AmbientSoundBehavior(AmbientSoundProperties properties) :
             base(properties)
         {
+            ArgumentNullException.ThrowIfNull(properties.SoundSlot);
+
+            ValidateFinite(properties.Volume, nameof(properties.Volume));
+            ValidateFinite(properties.DeltaVolume, nameof(properties.DeltaVolume));
+            ValidateFinite(properties.DeltaVolumeOffset, nameof(properties.DeltaVolumeOffset));
+            ValidateFinite(properties.DeltaPitch, nameof(properties.DeltaPitch));
+            ValidateFinite(properties.DeltaPitchOffset, nameof(properties.DeltaPitchOffset));
+            ValidateFinite(properties.DeltaPan, nameof(properties.DeltaPan));
+            ValidateFinite(properties.DeltaPanOffset, nameof(properties.DeltaPanOffset));
+
+            mVolume = ClampFinite(properties.Volume, 0.0f, 1.0f, nameof(properties.Volume));
+            mDeltaVolume = Math.Max(0.0f, properties.DeltaVolume);
+            mDeltaVolumeOffset = properties.DeltaVolumeOffset;
+
+            mDeltaPitch = Math.Max(0.0f, properties.DeltaPitch);
+            mDeltaPitchOffset = properties.DeltaPitchOffset;
+
+            mPan = ClampFinite(properties.Pan, -1.0f, 1.0f, nameof(properties.Pan));
+            mDeltaPan = Math.Max(0.0f, properties.DeltaPan);
+            mDeltaPanOffset = properties.DeltaPanOffset;
+
+            Effects.CollectionChanged += AmbientEffects_CollectionChanged;
+        }
+
+        public AmbientSoundBehavior(SoundEngine soundEngine, SoundSlot defaultSoundSlot) :
+            base(CreateDefaultProperties(soundEngine, defaultSoundSlot))
+        {
+            ConstructBase(CreateDefaultProperties(soundEngine, defaultSoundSlot));
+        }
+
+        private void ConstructBase(AmbientSoundProperties properties)
+        {
+            ArgumentNullException.ThrowIfNull(properties.SoundSlot);
+
+            ValidateFinite(properties.Volume, nameof(properties.Volume));
+            ValidateFinite(properties.DeltaVolume, nameof(properties.DeltaVolume));
+            ValidateFinite(properties.DeltaVolumeOffset, nameof(properties.DeltaVolumeOffset));
+            ValidateFinite(properties.DeltaPitch, nameof(properties.DeltaPitch));
+            ValidateFinite(properties.DeltaPitchOffset, nameof(properties.DeltaPitchOffset));
+            ValidateFinite(properties.DeltaPan, nameof(properties.DeltaPan));
+            ValidateFinite(properties.DeltaPanOffset, nameof(properties.DeltaPanOffset));
+
+            mVolume = ClampFinite(properties.Volume, 0.0f, 1.0f, nameof(properties.Volume));
+            mDeltaVolume = Math.Max(0.0f, properties.DeltaVolume);
+            mDeltaVolumeOffset = properties.DeltaVolumeOffset;
+
+            mDeltaPitch = Math.Max(0.0f, properties.DeltaPitch);
+            mDeltaPitchOffset = properties.DeltaPitchOffset;
+
+            mPan = ClampFinite(properties.Pan, -1.0f, 1.0f, nameof(properties.Pan));
+            mDeltaPan = Math.Max(0.0f, properties.DeltaPan);
+            mDeltaPanOffset = properties.DeltaPanOffset;
+
+            mSound = properties.SoundSlot;
+
             Effects.CollectionChanged += AmbientEffects_CollectionChanged;
         }
 
@@ -123,6 +353,15 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Private Members
 
+        private static AmbientSoundProperties CreateDefaultProperties(SoundEngine soundEngine, SoundSlot defaultSoundSlot)
+        {
+            return new AmbientSoundProperties(soundEngine, defaultSoundSlot,
+                volume: 1, deltaVolume: 0, deltaVolumeOffset: 0,
+                pitch: 1, deltaPitch: 0, deltaPitchOffset: 0,
+                pan: 0, deltaPan: 0, deltaPanOffset: 0,
+                new ObservableCollection<IAudioEffect>());
+        }
+
         private void AmbientEffects_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             lock (mSync)
@@ -138,13 +377,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
             {
                 ThrowIfDisposed();
 
-                if (mPlaying)
+                if (mActive)
                 {
                     return false;
                 }
 
                 ValidateSoundSlot();
-                mPlaying = true;
+                mActive = true;
 
                 return true;
             }
@@ -154,7 +393,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
         {
             lock (mSync)
             {
-                mPlaying = false;
+                mActive = false;
             }
         }
 
@@ -169,7 +408,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 ThrowIfDisposed();
                 ValidateSoundSlot();
 
-                selectedSound = GetRandomElement(mCurrentSound.Samples);
+                selectedSound = GetRandomElement(mSound.Samples);
 
                 // A new randomized volume, pitch, and pan are generated every time this method is called.
                 parameters = CreateRandomPlaybackParameters();
@@ -196,12 +435,12 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         private void ValidateSoundSlot()
         {
-            if (mCurrentSound == null)
+            if (mSound == null)
             {
                 throw new InvalidOperationException("A sound slot has not been assigned.");
             }
 
-            if (mCurrentSound.Samples == null || mCurrentSound.Samples.Count == 0)
+            if (mSound.Samples == null || mSound.Samples.Count == 0)
             {
                 throw new InvalidOperationException("The SoundSlot does not contain any samples.");
             }
@@ -209,9 +448,9 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         private PlaybackParameters CreateRandomPlaybackParameters()
         {
-            double randomizedVolume = Clamp(mVolume + mDeltaVolumeOffset + GetRandomSignedValueUnsafe(mDeltaVolume), 0.0, 1.0);
-            double randomizedPitch = Clamp(mPitch + mDeltaPitchOffset + GetRandomSignedValueUnsafe(mDeltaPitch), mMinimumPitch, mMaximumPitch);
-            double randomizedPan = Clamp(mPan + mDeltaPanOffset + GetRandomSignedValueUnsafe(mDeltaPan), -1.0, 1.0);
+            float randomizedVolume = Clamp(mVolume + mDeltaVolumeOffset + GetRandomSignedValueUnsafe(mDeltaVolume), 0.0f, 1.0f);
+            float randomizedPitch = Clamp(mPitch + mDeltaPitchOffset + GetRandomSignedValueUnsafe(mDeltaPitch), mMinimumPitch, mMaximumPitch);
+            float randomizedPan = Clamp(mPan + mDeltaPanOffset + GetRandomSignedValueUnsafe(mDeltaPan), -1.0f, 1.0f);
 
             return new PlaybackParameters
             {
@@ -257,13 +496,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
                 SmbPitchShiftingSampleProvider pitchProvider = new SmbPitchShiftingSampleProvider(sampleProvider)
                 {
-                    PitchFactor = (float)parameters.Pitch,
+                    PitchFactor = parameters.Pitch,
                 };
 
                 VolumePanSampleProvider volumePanProvider = new VolumePanSampleProvider(pitchProvider)
                 {
-                    Volume = (float)parameters.Volume,
-                    Pan = (float)parameters.Pan,
+                    Volume = parameters.Volume,
+                    Pan = parameters.Pan,
                 };
 
                 ISampleProvider engineFormatProvider = ConvertToEngineFormat(volumePanProvider);

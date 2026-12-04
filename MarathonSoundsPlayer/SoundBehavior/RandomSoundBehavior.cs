@@ -4,18 +4,195 @@ using MarathonSoundsPlayer.SampleProviders;
 using MarathonSoundsPlayer.SoundProperties;
 using NAudio.Effects;
 using NAudio.Wave;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 
 namespace MarathonSoundsPlayer.SoundBehavior
 {
-    public class RandomSoundBehavior : EnvironmentalSoundBehavior, ISoundBehavior
+    public class RandomSoundBehavior : SoundBehaviorBase, ISoundBehavior, IRandomSoundBehavior
     {
 
-        #region ISoundBehavior Members
+        #region Public Properties
 
-        #region Used
+        public string SoundName
+        {
+            get
+            {
+                return mSound.ID.Name;
+            }
+        }
 
-        public double Period
+        public SoundSlot Sound
+        {
+            get
+            {
+                return mSound;
+            }
+            set
+            {
+                mSound = value;
+            }
+        }
+
+        public float Volume
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mVolume;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    mVolume = ClampFinite(value, 0.0f, 1.0f, nameof(value));
+                }
+            }
+        }
+
+        public float DeltaVolume
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaVolume;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaVolume = Math.Max(0.0f, value);
+                }
+            }
+        }
+
+        public float DeltaVolumeOffset
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaVolumeOffset;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaVolumeOffset = value;
+                }
+            }
+        }
+
+        public float DeltaPitch
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaPitch;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaPitch = Math.Max(0.0f, value);
+                }
+            }
+        }
+
+        public float DeltaPitchOffset
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaPitchOffset;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaPitchOffset = value;
+                }
+            }
+        }
+
+        public float Pan
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mPan;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    mPan = ClampFinite(value, -1.0f, 1.0f, nameof(value));
+                }
+            }
+        }
+
+        public float DeltaPan
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaPan;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaPan = Math.Max(0.0f, value);
+                }
+            }
+        }
+
+        public float DeltaPanOffset
+        {
+            get
+            {
+                lock (mSync)
+                {
+                    return mDeltaPanOffset;
+                }
+            }
+            set
+            {
+                lock (mSync)
+                {
+                    ThrowIfDisposed();
+                    ValidateFinite(value, nameof(value));
+                    mDeltaPanOffset = value;
+                }
+            }
+        }
+
+        public float Period
         {
             get
             {
@@ -37,7 +214,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double DeltaPeriod
+        public float DeltaPeriod
         {
             get
             {
@@ -52,14 +229,14 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
                 lock (mSync)
                 {
-                    mDeltaPeriod = Math.Max(0.0, value);
+                    mDeltaPeriod = Math.Max(0.0f, value);
                 }
 
                 WakeScheduler();
             }
         }
 
-        public double DeltaPeriodOffset
+        public float DeltaPeriodOffset
         {
             get
             {
@@ -83,51 +260,72 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #endregion
 
-        #region Unused
-
-        public double ExtendedVolume { get; set; }
-        public double RetractedVolume { get; set; }
-        public double ExtendedPan { get; set; }
-        public double RetractedPan { get; set; }
-        public double ExtendSpeed_WU_s { get; set; }
-        public double RetractSpeed_WU_s { get; set; }
-        public double ExtendDelay_s { get; set; }
-        public double RetractDelay_s { get; set; }
-        public double Distance_WU { get; set; }
-        public SoundSlot PlatformStartExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public SoundSlot PlatformStopExtendSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public SoundSlot PlatformStartRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public SoundSlot PlatformStopRetractSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public SoundSlot PlatformRunningSound { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-
-        #endregion
-
-        #endregion
-
         #region Private Properties
 
-        private const double mMinimumEffectivePeriod = 0.1;
-        private const double mMaximumEffectivePeriod = 120.0;
-        private double mPeriod;
-        private double mDeltaPeriod;
-        private double mDeltaPeriodOffset;
+        private const float mMinimumEffectivePeriod = 0.1f;
+        private const float mMaximumEffectivePeriod = 120.0f;
+        protected SoundSlot mSound;
+        protected float mVolume;
+        protected float mDeltaVolume;
+        protected float mDeltaVolumeOffset;
+        protected float mDeltaPitch;
+        protected float mDeltaPitchOffset;
+        protected float mPan;
+        protected float mDeltaPan;
+        protected float mDeltaPanOffset;
+        private float mPeriod;
+        private float mDeltaPeriod;
+        private float mDeltaPeriodOffset;
         private MixerVoice mActiveVoice;
 
         #endregion
 
-        #region Constructor
+        #region Constructors
 
         public RandomSoundBehavior(RandomSoundProperties properties) :
             base(properties)
         {
+            ConstructBase(properties);
+        }
+
+        public RandomSoundBehavior(SoundEngine soundEngine, SoundSlot defaultSoundSlot) :
+            base(CreateDefaultProperties(soundEngine, defaultSoundSlot))
+        {
+            ConstructBase(CreateDefaultProperties(soundEngine, defaultSoundSlot));
+        }
+
+        private void ConstructBase(RandomSoundProperties properties)
+        {
+            ArgumentNullException.ThrowIfNull(properties.SoundSlot);
+
+            ValidateFinite(properties.Volume, nameof(properties.Volume));
+            ValidateFinite(properties.DeltaVolume, nameof(properties.DeltaVolume));
+            ValidateFinite(properties.DeltaVolumeOffset, nameof(properties.DeltaVolumeOffset));
+            ValidateFinite(properties.DeltaPitch, nameof(properties.DeltaPitch));
+            ValidateFinite(properties.DeltaPitchOffset, nameof(properties.DeltaPitchOffset));
+            ValidateFinite(properties.DeltaPan, nameof(properties.DeltaPan));
+            ValidateFinite(properties.DeltaPanOffset, nameof(properties.DeltaPanOffset));
             ValidatePositiveFinite(properties.Period, nameof(properties.Period));
             ValidateFinite(properties.DeltaPeriod, nameof(properties.DeltaPeriod));
             ValidateFinite(properties.DeltaPeriodOffset, nameof(properties.DeltaPeriodOffset));
 
             Effects.CollectionChanged += RandomEffects_CollectionChanged;
 
+            mSound = properties.SoundSlot;
+
+            mVolume = ClampFinite(properties.Volume, 0.0f, 1.0f, nameof(properties.Volume));
+            mDeltaVolume = Math.Max(0.0f, properties.DeltaVolume);
+            mDeltaVolumeOffset = properties.DeltaVolumeOffset;
+
+            mDeltaPitch = Math.Max(0.0f, properties.DeltaPitch);
+            mDeltaPitchOffset = properties.DeltaPitchOffset;
+
+            mPan = ClampFinite(properties.Pan, -1.0f, 1.0f, nameof(properties.Pan));
+            mDeltaPan = Math.Max(0.0f, properties.DeltaPan);
+            mDeltaPanOffset = properties.DeltaPanOffset;
+
             mPeriod = properties.Period;
-            mDeltaPeriod = Math.Max(0.0, properties.DeltaPeriod);
+            mDeltaPeriod = Math.Max(0.0f, properties.DeltaPeriod);
             mDeltaPeriodOffset = properties.DeltaPeriodOffset;
         }
 
@@ -154,13 +352,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     ThrowIfDisposed();
 
-                    if (mPlaying)
+                    if (mActive)
                     {
                         return;
                     }
 
-                    ValidateSoundSlot(mCurrentSound);
-                    mPlaying = true;
+                    ValidateSoundSlot(mSound);
+                    mActive = true;
                 }
 
                 try
@@ -172,7 +370,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     lock (mSync)
                     {
-                        mPlaying = false;
+                        mActive = false;
                     }
 
                     mSoundEngine.DeactivateSource(this);
@@ -212,7 +410,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             {
                 ThrowIfDisposed();
 
-                mPlaying = false;
+                mActive = false;
 
                 voice = mActiveVoice;
                 mActiveVoice = null;
@@ -242,6 +440,15 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Private Members
 
+        private static RandomSoundProperties CreateDefaultProperties(SoundEngine soundEngine, SoundSlot defaultSoundSlot)
+        {
+            return new RandomSoundProperties(soundEngine, defaultSoundSlot,
+                volume: 1, deltaVolume: 0, deltaVolumeOffset: 0,
+                pitch: 1, deltaPitch: 0, deltaPitchOffset: 0,
+                pan: 0, deltaPan: 0, deltaPanOffset: 0,
+                period: 1, deltaPeriod: 0, deltaPeriodOffset: 0, new ObservableCollection<IAudioEffect>());
+        }
+
         private void RandomEffects_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             lock (mSync)
@@ -260,14 +467,14 @@ namespace MarathonSoundsPlayer.SoundBehavior
             {
                 ThrowIfDisposed();
 
-                if (!mPlaying)
+                if (!mActive)
                 {
                     return;
                 }
 
-                ValidateSoundSlot(mCurrentSound);
+                ValidateSoundSlot(mSound);
 
-                SoundPermutation selectedSound = GetRandomElement(mCurrentSound.Samples);
+                SoundPermutation selectedSound = GetRandomElement(mSound.Samples);
                 PlaybackParameters parameters = CreateRandomPlaybackParameters();
 
                 // Construct the replacement before removing the current input.
@@ -397,7 +604,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
                 mActiveVoice = null;
 
-                continuePlayback = mPlaying && !mDisposed;
+                continuePlayback = mActive && !mDisposed;
             }
 
             // The mixer has already removed this provider after it returned zero.
@@ -432,21 +639,21 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 return;
             }
 
-            double volumeRandomContribution = voice.Parameters.Volume - voice.Parameters.BaseVolumeAtStart;
-            double pitchRandomContribution = voice.Parameters.Pitch - voice.Parameters.BasePitchAtStart;
-            double panRandomContribution = voice.Parameters.Pan - voice.Parameters.BasePanAtStart;
+            float volumeRandomContribution = voice.Parameters.Volume - voice.Parameters.BaseVolumeAtStart;
+            float pitchRandomContribution = voice.Parameters.Pitch - voice.Parameters.BasePitchAtStart;
+            float panRandomContribution = voice.Parameters.Pan - voice.Parameters.BasePanAtStart;
 
-            voice.Parameters.Volume = Clamp(mVolume + volumeRandomContribution, 0.0, 1.0);
+            voice.Parameters.Volume = Clamp(mVolume + volumeRandomContribution, 0.0f, 1.0f);
             voice.Parameters.Pitch = Clamp(mPitch + pitchRandomContribution, mMinimumPitch, mMaximumPitch);
-            voice.Parameters.Pan = Clamp(mPan + panRandomContribution, -1.0, 1.0);
+            voice.Parameters.Pan = Clamp(mPan + panRandomContribution, -1.0f, 1.0f);
 
             voice.Parameters.BaseVolumeAtStart = mVolume;
             voice.Parameters.BasePitchAtStart = mPitch;
             voice.Parameters.BasePanAtStart = mPan;
 
-            voice.VolumePanProvider.Volume = (float)voice.Parameters.Volume;
-            voice.PitchProvider.PitchFactor = (float)voice.Parameters.Pitch;
-            voice.VolumePanProvider.Pan = (float)voice.Parameters.Pan;
+            voice.VolumePanProvider.Volume = voice.Parameters.Volume;
+            voice.PitchProvider.PitchFactor = voice.Parameters.Pitch;
+            voice.VolumePanProvider.Pan = voice.Parameters.Pan;
 
             voice.Effects.Clear();
 
@@ -461,13 +668,13 @@ namespace MarathonSoundsPlayer.SoundBehavior
         {
             try
             {
-                while (!cancellationToken.IsCancellationRequested && Playing)
+                while (!cancellationToken.IsCancellationRequested && mActive)
                 {
                     TimeSpan delay = GetNextTriggerDelay();
 
                     await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
 
-                    if (cancellationToken.IsCancellationRequested || !Playing)
+                    if (cancellationToken.IsCancellationRequested || !mActive)
                     {
                         break;
                     }
@@ -494,9 +701,9 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         private TimeSpan GetNextTriggerDelay()
         {
-            double basePeriod;
-            double randomPeriod;
-            double randomPeriodOffset;
+            float basePeriod;
+            float randomPeriod;
+            float randomPeriodOffset;
 
             lock (mSync)
             {
@@ -505,7 +712,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 randomPeriodOffset = mDeltaPeriodOffset;
             }
 
-            double effectivePeriod = basePeriod + randomPeriod + NextRandomSignedValue(randomPeriodOffset);
+            float effectivePeriod = basePeriod + randomPeriod + NextRandomSignedValue(randomPeriodOffset);
             effectivePeriod = Clamp(effectivePeriod, mMinimumEffectivePeriod, mMaximumEffectivePeriod);
 
             return TimeSpan.FromSeconds(effectivePeriod);
@@ -520,6 +727,23 @@ namespace MarathonSoundsPlayer.SoundBehavior
              * If you want changes to reset the current delay immediately, use a
              * separate scheduler wake CancellationTokenSource.
              */
+        }
+
+        private PlaybackParameters CreateRandomPlaybackParameters()
+        {
+            float randomizedVolume = Clamp(mVolume + mDeltaVolumeOffset + GetRandomSignedValueUnsafe(mDeltaVolume), 0.0f, 1.0f);
+            float randomizedPitch = Clamp(mPitch + mDeltaPitchOffset + GetRandomSignedValueUnsafe(mDeltaPitch), mMinimumPitch, mMaximumPitch);
+            float randomizedPan = Clamp(mPan + mDeltaPanOffset + GetRandomSignedValueUnsafe(mDeltaPan), -1.0f, 1.0f);
+
+            return new PlaybackParameters
+            {
+                Volume = randomizedVolume,
+                Pitch = randomizedPitch,
+                Pan = randomizedPan,
+                BaseVolumeAtStart = mVolume,
+                BasePitchAtStart = mPitch,
+                BasePanAtStart = mPan
+            };
         }
 
         #endregion

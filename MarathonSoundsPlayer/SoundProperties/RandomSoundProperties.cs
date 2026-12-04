@@ -4,18 +4,18 @@ using System.Collections.ObjectModel;
 
 namespace MarathonSoundsPlayer.SoundProperties
 {
-    public class RandomSoundProperties : EnvironmentalSoundProperties
+    public class RandomSoundProperties : AmbientSoundProperties
     {
 
-        public double Period { get; set; }
-        public double DeltaPeriod { get; set; }
-        public double DeltaPeriodOffset { get; set; }
+        public float Period { get; set; }
+        public float DeltaPeriod { get; set; }
+        public float DeltaPeriodOffset { get; set; }
 
         public RandomSoundProperties(SoundEngine soundEngine, SoundSlot soundSlot,
-            double volume, double deltaVolume, double deltaVolumeOffset,
-            double pitch, double deltaPitch, double deltaPitchOffset,
-            double pan, double deltaPan, double deltaPanOffset,
-            double period, double deltaPeriod, double deltaPeriodOffset,
+            float volume, float deltaVolume, float deltaVolumeOffset,
+            float pitch, float deltaPitch, float deltaPitchOffset,
+            float pan, float deltaPan, float deltaPanOffset,
+            float period, float deltaPeriod, float deltaPeriodOffset,
             ObservableCollection<IAudioEffect> effects) :
             base(soundEngine, soundSlot,
                 volume, deltaVolume, deltaVolumeOffset,

@@ -7,14 +7,14 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Public Properties
 
-        public double Distance_WU
+        public float Distance_WU
         {
             get { return mDistance_WU; }
         }
 
-        public double Position { get; private set; }
+        public float Position { get; private set; }
 
-        public double Speed_WU_s
+        public float Speed_WU_s
         {
             get { return mSpeed_WU_s; }
         }
@@ -41,8 +41,8 @@ namespace MarathonSoundsPlayer.SoundBehavior
         {
             get
             {
-                double travelSeconds = Distance_WU / Speed_WU_s;
-                return TimeSpan.FromSeconds((travelSeconds * 2.0) + mExtendDelay_s + mRetractDelay_s);
+                float travelSeconds = Distance_WU / Speed_WU_s;
+                return TimeSpan.FromSeconds((travelSeconds * 2.0f) + mExtendDelay_s + mRetractDelay_s);
             }
         }
 
@@ -50,18 +50,18 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Private Properties
 
-        private const double mPositionTolerance = 1e-12;
+        private const float mPositionTolerance = 1e-12f;
         private const int mMaximumTransitionsPerAdvance = 100000;
-        private readonly double mDistance_WU;
-        private readonly double mSpeed_WU_s;
-        private readonly double mExtendDelay_s;
-        private readonly double mRetractDelay_s;
+        private readonly float mDistance_WU;
+        private readonly float mSpeed_WU_s;
+        private readonly float mExtendDelay_s;
+        private readonly float mRetractDelay_s;
         private readonly Action mStopRetract;
         private readonly Action mStartExtend;
         private readonly Action mStopExtend;
         private readonly Action mStartRetract;
         private PlatformState mState;
-        private double mRemainingDelay_s;
+        private float mRemainingDelay_s;
         private readonly object mLock = new object();
         private CancellationTokenSource mCts;
         private Task mRunTask;
@@ -70,24 +70,24 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Constructor
 
-        public PlatformSimulation(double distance_WU, double speed_WU_s, double extendDelay_s, double retractDelay_s, Action startExtend, Action stopExtend, Action startRetract, Action stopRetract)
+        public PlatformSimulation(float distance_WU, float speed_WU_s, float extendDelay_s, float retractDelay_s, Action startExtend, Action stopExtend, Action startRetract, Action stopRetract)
         {
-            if (double.IsNaN(distance_WU) || double.IsInfinity(distance_WU))
+            if (float.IsNaN(distance_WU) || float.IsInfinity(distance_WU))
             {
                 throw new ArgumentOutOfRangeException(nameof(distance_WU));
             }
 
-            if (double.IsNaN(speed_WU_s) || double.IsInfinity(speed_WU_s) || speed_WU_s <= 0.0)
+            if (float.IsNaN(speed_WU_s) || float.IsInfinity(speed_WU_s) || speed_WU_s <= 0.0f)
             {
                 throw new ArgumentOutOfRangeException(nameof(speed_WU_s), "Platform speed must be greater than zero.");
             }
 
-            if (extendDelay_s < 0)
+            if (extendDelay_s < 0f)
             {
                 throw new ArgumentOutOfRangeException(nameof(extendDelay_s));
             }
 
-            if (retractDelay_s < 0)
+            if (retractDelay_s < 0f)
             {
                 throw new ArgumentOutOfRangeException(nameof(retractDelay_s));
             }
@@ -195,7 +195,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 mCts = null;
 
                 mState = PlatformState.Stopped;
-                mRemainingDelay_s = 0.0;
+                mRemainingDelay_s = 0.0f;
             }
 
             if (cancellation != null)
@@ -215,7 +215,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 mCts = null;
 
                 mState = PlatformState.Stopped;
-                mRemainingDelay_s = 0.0;
+                mRemainingDelay_s = 0.0f;
                 Position = 0;
             }
 
@@ -238,7 +238,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 return;
             }
 
-            double remainingSeconds = elapsedTime.TotalSeconds;
+            float remainingSeconds = (float)elapsedTime.TotalSeconds;
             int transitionCount = 0;
 
             /*
@@ -288,7 +288,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #endregion
 
-        private bool ProcessStartDelay(ref double availableSeconds)
+        private bool ProcessStartDelay(ref float availableSeconds)
         {
             if (!ConsumeDelay(ref availableSeconds))
             {
@@ -301,7 +301,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             return true;
         }
 
-        private bool ProcessStopDelay(ref double availableSeconds)
+        private bool ProcessStopDelay(ref float availableSeconds)
         {
             if (!ConsumeDelay(ref availableSeconds))
             {
@@ -314,9 +314,9 @@ namespace MarathonSoundsPlayer.SoundBehavior
             return true;
         }
 
-        private bool ConsumeDelay(ref double availableSeconds)
+        private bool ConsumeDelay(ref float availableSeconds)
         {
-            if (mRemainingDelay_s <= 0.0)
+            if (mRemainingDelay_s <= 0.0f)
             {
                 return true;
             }
@@ -324,19 +324,19 @@ namespace MarathonSoundsPlayer.SoundBehavior
             if (availableSeconds < mRemainingDelay_s)
             {
                 mRemainingDelay_s -= availableSeconds;
-                availableSeconds = 0.0;
+                availableSeconds = 0.0f;
                 return false;
             }
 
             availableSeconds -= mRemainingDelay_s;
-            mRemainingDelay_s = 0.0;
+            mRemainingDelay_s = 0.0f;
 
             return true;
         }
 
-        private bool ProcessMovement(ref double availableSeconds, double destination, PlatformState arrivalState, double arrivalDelaySeconds, Action arrivalCallback)
+        private bool ProcessMovement(ref float availableSeconds, float destination, PlatformState arrivalState, float arrivalDelaySeconds, Action arrivalCallback)
         {
-            double remainingDistance = Math.Abs(destination - Position);
+            float remainingDistance = Math.Abs(destination - Position);
 
             if (remainingDistance <= mPositionTolerance)
             {
@@ -348,14 +348,14 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 return true;
             }
 
-            double requiredSeconds = remainingDistance / mSpeed_WU_s;
+            float requiredSeconds = remainingDistance / mSpeed_WU_s;
 
             if (availableSeconds < requiredSeconds)
             {
-                double direction = Math.Sign(destination - Position);
+                float direction = Math.Sign(destination - Position);
                 Position += direction * mSpeed_WU_s * availableSeconds;
 
-                availableSeconds = 0.0;
+                availableSeconds = 0.0f;
                 return false;
             }
 

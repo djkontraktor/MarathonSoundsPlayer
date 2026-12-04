@@ -2,17 +2,25 @@
 using MarathonSoundsPlayer.Interfaces;
 using MarathonSoundsPlayer.SampleProviders;
 using MarathonSoundsPlayer.SoundProperties;
+using NAudio.Effects;
 using NAudio.Wave;
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 
 namespace MarathonSoundsPlayer.SoundBehavior
 {
-    public class PlatformSoundBehavior : SoundBehaviorBase, ISoundBehavior, IDisposable
+    public class PlatformSoundBehavior : SoundBehaviorBase, ISoundBehavior, IPlatformSoundBehavior, IDisposable
     {
 
-        #region ISoundBehavior Members
+        #region Public Properties
 
-        #region Used
+        public string SoundName
+        {
+            get
+            {
+                return mPlatformStartExtendSound.ID.Name;
+            }
+        }
 
         public SoundSlot PlatformStartExtendSound
         {
@@ -109,7 +117,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double RetractedVolume
+        public float RetractedVolume
         {
             get
             {
@@ -123,12 +131,12 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 lock (mSync)
                 {
                     ThrowIfDisposed();
-                    mRetractedVolume = ClampFinite(value, 0.0, 1.0, nameof(value));
+                    mRetractedVolume = ClampFinite(value, 0.0f, 1.0f, nameof(value));
                 }
             }
         }
 
-        public double ExtendedVolume
+        public float ExtendedVolume
         {
             get
             {
@@ -142,12 +150,12 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 lock (mSync)
                 {
                     ThrowIfDisposed();
-                    mExtendedVolume = ClampFinite(value, 0.0, 1.0, nameof(value));
+                    mExtendedVolume = ClampFinite(value, 0.0f, 1.0f, nameof(value));
                 }
             }
         }
 
-        public double RetractedPan
+        public float RetractedPan
         {
             get
             {
@@ -161,12 +169,12 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 lock (mSync)
                 {
                     ThrowIfDisposed();
-                    mRetractedPan = ClampFinite(value, -1.0, 1.0, nameof(value));
+                    mRetractedPan = ClampFinite(value, -1.0f, 1.0f, nameof(value));
                 }
             }
         }
 
-        public double ExtendedPan
+        public float ExtendedPan
         {
             get
             {
@@ -180,12 +188,12 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 lock (mSync)
                 {
                     ThrowIfDisposed();
-                    mExtendedPan = ClampFinite(value, -1.0, 1.0, nameof(value));
+                    mExtendedPan = ClampFinite(value, -1.0f, 1.0f, nameof(value));
                 }
             }
         }
 
-        public double ExtendSpeed_WU_s
+        public float ExtendSpeed_WU_s
         {
             get
             {
@@ -207,7 +215,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double RetractSpeed_WU_s
+        public float RetractSpeed_WU_s
         {
             get
             {
@@ -229,7 +237,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double ExtendDelay_s
+        public float ExtendDelay_s
         {
             get
             {
@@ -251,7 +259,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double RetractDelay_s
+        public float RetractDelay_s
         {
             get
             {
@@ -273,7 +281,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public double Distance_WU
+        public float Distance_WU
         {
             get
             {
@@ -297,25 +305,6 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #endregion
 
-        #region Unused
-
-        public SoundSlot CurrentSound { get; set; }
-        public double Volume { get; set; }
-        public double DeltaVolume { get; set; }
-        public double DeltaVolumeOffset { get; set; }
-        public double DeltaPitch { get; set; }
-        public double DeltaPitchOffset { get; set; }
-        public double Pan { get; set; }
-        public double DeltaPan { get; set; }
-        public double DeltaPanOffset { get; set; }
-        public double Period { get; set; }
-        public double DeltaPeriod { get; set; }
-        public double DeltaPeriodOffset { get; set; }
-
-        #endregion
-
-        #endregion
-
         #region Private Properties
 
         private SoundSlot mPlatformStartExtendSound;
@@ -323,15 +312,15 @@ namespace MarathonSoundsPlayer.SoundBehavior
         private SoundSlot mPlatformStopExtendSound;
         private SoundSlot mPlatformStopRetractSound;
         private SoundSlot mPlatformRunningSound;
-        private double mRetractedVolume;
-        private double mExtendedVolume;
-        private double mRetractedPan;
-        private double mExtendedPan;
-        private double mExtendSpeed_WU_s;
-        private double mRetractSpeed_WU_s;
-        private double mExtendDelay_s;
-        private double mRetractDelay_s;
-        private double mDistance_WU;
+        private float mRetractedVolume;
+        private float mExtendedVolume;
+        private float mRetractedPan;
+        private float mExtendedPan;
+        private float mExtendSpeed_WU_s;
+        private float mRetractSpeed_WU_s;
+        private float mExtendDelay_s;
+        private float mRetractDelay_s;
+        private float mDistance_WU;
         private MixerVoice mActiveVoice;
         PlatformSimulation mPlatform;
 
@@ -341,6 +330,17 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         public PlatformSoundBehavior(PlatformSoundProperties properties) :
             base(properties)
+        {
+            ConstructBase(properties);
+        }
+
+        public PlatformSoundBehavior(SoundEngine soundEngine, SoundSlot defaultSoundSlot) :
+            base(CreateDefaultProperties(soundEngine, defaultSoundSlot))
+        {
+            ConstructBase(CreateDefaultProperties(soundEngine, defaultSoundSlot));
+        }
+
+        private void ConstructBase(PlatformSoundProperties properties)
         {
             ArgumentNullException.ThrowIfNull(properties.PlatformStartExtendSound);
             ArgumentNullException.ThrowIfNull(properties.PlatformStartRetractSound);
@@ -363,11 +363,6 @@ namespace MarathonSoundsPlayer.SoundBehavior
             mPlatformStopExtendSound = properties.PlatformStopExtendSound;
             mPlatformStopRetractSound = properties.PlatformStopRetractSound;
             mPlatformRunningSound = properties.PlatformRunningSound;
-            mSoundCatalog.Add("PlatformStartExtendSound", mPlatformStartExtendSound);
-            mSoundCatalog.Add("PlatformStartRetractSound", mPlatformStartRetractSound);
-            mSoundCatalog.Add("PlatformStopExtendSound", mPlatformStopExtendSound);
-            mSoundCatalog.Add("PlatformStopRetractSound", mPlatformStopRetractSound);
-            mSoundCatalog.Add("PlatformRunningSound", mPlatformRunningSound);
 
             mExtendSpeed_WU_s = properties.ExtendSpeed_WU_s;
             mRetractSpeed_WU_s = properties.RetractSpeed_WU_s;
@@ -377,10 +372,10 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
             Effects.CollectionChanged += PlatformEffects_CollectionChanged;
 
-            mRetractedVolume = ClampFinite(properties.RetractedVolume, 0.0, 1.0, nameof(properties.RetractedVolume));
-            mExtendedVolume = ClampFinite(properties.ExtendedVolume, 0.0, 1.0, nameof(properties.ExtendedVolume));
-            mRetractedPan = ClampFinite(properties.RetractedPan, -1.0, 1.0, nameof(properties.RetractedPan));
-            mExtendedPan = ClampFinite(properties.ExtendedPan, -1.0, 1.0, nameof(properties.ExtendedPan));
+            mRetractedVolume = ClampFinite(properties.RetractedVolume, 0.0f, 1.0f, nameof(properties.RetractedVolume));
+            mExtendedVolume = ClampFinite(properties.ExtendedVolume, 0.0f, 1.0f, nameof(properties.ExtendedVolume));
+            mRetractedPan = ClampFinite(properties.RetractedPan, -1.0f, 1.0f, nameof(properties.RetractedPan));
+            mExtendedPan = ClampFinite(properties.ExtendedPan, -1.0f, 1.0f, nameof(properties.ExtendedPan));
 
             mPlatform = new PlatformSimulation(mDistance_WU, mExtendSpeed_WU_s, mExtendDelay_s, mRetractDelay_s,
             delegate
@@ -427,12 +422,12 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     ThrowIfDisposed();
 
-                    if (mPlaying)
+                    if (mActive)
                     {
                         return;
                     }
 
-                    mPlaying = true;
+                    mActive = true;
                 }
 
                 try
@@ -444,7 +439,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 {
                     lock (mSync)
                     {
-                        mPlaying = false;
+                        mActive = false;
                     }
 
                     mSoundEngine.DeactivateSource(this);
@@ -479,7 +474,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             {
                 ThrowIfDisposed();
 
-                mPlaying = false;
+                mActive = false;
             }
 
             mSoundEngine.DeactivateSource(this);
@@ -500,6 +495,15 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
         #region Private Members
 
+        private static PlatformSoundProperties CreateDefaultProperties(SoundEngine soundEngine, SoundSlot defaultSoundSlot)
+        {
+            return new PlatformSoundProperties(soundEngine,
+                defaultSoundSlot, defaultSoundSlot, defaultSoundSlot, defaultSoundSlot, defaultSoundSlot,
+                extendedVolume: 1, retractedVolume: 1, pitch: 1,
+                extendedPan: 0, retractedPan: 0, extendSpeed_WU_s: 1, retractSpeed_WU_s: 1,
+                extendDelay_s: 1, retractDelay_s: 1, distance_WU: 1, new ObservableCollection<IAudioEffect>());
+        }
+
         private void PlatformEffects_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             lock (mSync)
@@ -516,7 +520,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             {
                 ThrowIfDisposed();
 
-                if (!mPlaying)
+                if (!mActive)
                 {
                     return;
                 }
@@ -575,7 +579,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             {
                 ThrowIfDisposed();
 
-                if (!mPlaying)
+                if (!mActive)
                 {
                     return;
                 }
@@ -720,7 +724,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
             lock (mSync)
             {
-                continuePlayback = mPlaying && !mDisposed;
+                continuePlayback = mActive && !mDisposed;
             }
 
             // The mixer has already removed this provider after it returned zero.

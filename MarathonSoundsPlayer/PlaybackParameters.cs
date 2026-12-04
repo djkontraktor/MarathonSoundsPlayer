@@ -2,11 +2,11 @@
 {
     public class PlaybackParameters
     {
-        public double Volume;
-        public double Pitch;
-        public double Pan;
-        public double BaseVolumeAtStart;
-        public double BasePitchAtStart;
-        public double BasePanAtStart;
+        public float Volume;
+        public float Pitch;
+        public float Pan;
+        public float BaseVolumeAtStart;
+        public float BasePitchAtStart;
+        public float BasePanAtStart;
     }
 }
