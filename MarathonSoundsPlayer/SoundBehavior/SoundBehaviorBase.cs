@@ -1,7 +1,7 @@
 ﻿using MarathonFileUtils.Sounds;
 using MarathonFileUtils.Sounds.DataStructures;
+using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.SoundProperties;
-using NAudio.Effects;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using System.Collections.ObjectModel;
@@ -51,7 +51,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
             }
         }
 
-        public ObservableCollection<IAudioEffect> Effects { get; set; }
+        public ObservableCollection<ObservableAudioEffect> Effects { get; set; }
 
         #endregion
 

@@ -1,5 +1,5 @@
 ﻿using MarathonFileUtils.Sounds.DataStructures;
-using NAudio.Effects;
+using MarathonSoundsPlayer.EffectsExtended;
 using System.Collections.ObjectModel;
 
 namespace MarathonSoundsPlayer.SoundProperties
@@ -21,7 +21,7 @@ namespace MarathonSoundsPlayer.SoundProperties
             float volume, float deltaVolume, float deltaVolumeOffset,
             float pitch, float deltaPitch, float deltaPitchOffset,
             float pan, float deltaPan, float deltaPanOffset,
-            ObservableCollection<IAudioEffect> effects) :
+            ObservableCollection<ObservableAudioEffect> effects) :
             base(soundEngine, pitch, effects)
         {
             SoundSlot = soundSlot;

@@ -1,5 +1,5 @@
 ﻿using MarathonFileUtils.Sounds;
-using NAudio.Effects;
+using MarathonSoundsPlayer.EffectsExtended;
 using System.Collections.ObjectModel;
 
 namespace MarathonSoundsPlayer.SoundProperties
@@ -15,9 +15,9 @@ namespace MarathonSoundsPlayer.SoundProperties
                 return SoundEngine.Format;
             }
         }
-        public ObservableCollection<IAudioEffect> Effects { get; set; }
+        public ObservableCollection<ObservableAudioEffect> Effects { get; set; }
 
-        public SoundPropertiesBase(SoundEngine soundEngine, float pitch, ObservableCollection<IAudioEffect> effects)
+        public SoundPropertiesBase(SoundEngine soundEngine, float pitch, ObservableCollection<ObservableAudioEffect> effects)
         {
             SoundEngine = soundEngine;
             Pitch = pitch;

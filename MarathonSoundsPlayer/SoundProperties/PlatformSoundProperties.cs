@@ -1,4 +1,5 @@
 ﻿using MarathonFileUtils.Sounds.DataStructures;
+using MarathonSoundsPlayer.EffectsExtended;
 using NAudio.Effects;
 using System.Collections.ObjectModel;
 
@@ -30,7 +31,7 @@ namespace MarathonSoundsPlayer.SoundProperties
             float extendSpeed_WU_s, float retractSpeed_WU_s,
             float extendDelay_s, float retractDelay_s,
             float distance_WU,
-            ObservableCollection<IAudioEffect> effects) :
+            ObservableCollection<ObservableAudioEffect> effects) :
             base(soundEngine, pitch, effects)
         {
             PlatformStartExtendSound = platformStartExtendSound;

@@ -1,4 +1,5 @@
-﻿using MarathonSoundsPlayer.SampleProviders;
+﻿using MarathonSoundsPlayer.EffectsExtended;
+using MarathonSoundsPlayer.SampleProviders;
 using NAudio.Effects;
 using NAudio.Wave;
 using System.Collections.ObjectModel;
@@ -38,7 +39,7 @@ namespace MarathonSoundsPlayer
             private set;
         }
 
-        public ObservableCollection<IAudioEffect> Effects
+        public ObservableCollection<ObservableAudioEffect> Effects
         {
             get;
             private set;
@@ -67,7 +68,7 @@ namespace MarathonSoundsPlayer
 
             mDryProvider = engineFormatProvider;
 
-            Effects = new ObservableCollection<IAudioEffect>();
+            Effects = new ObservableCollection<ObservableAudioEffect>();
             Effects.CollectionChanged += Effects_CollectionChanged;
             mEffectOutput = new SwitchableSampleProvider(mDryProvider);
 
@@ -132,11 +133,11 @@ namespace MarathonSoundsPlayer
 
             EffectChain chain = new EffectChain(mDryProvider);
 
-            foreach (IAudioEffect effect in Effects)
+            foreach (ObservableAudioEffect effect in Effects)
             {
                 if (effect != null)
                 {
-                    chain.Add(effect);
+                    chain.Add(effect.Effect);
                 }
             }
 

@@ -1,4 +1,5 @@
 ﻿using MarathonFileUtils.Sounds.DataStructures;
+using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.Interfaces;
 using MarathonSoundsPlayer.SampleProviders;
 using MarathonSoundsPlayer.SoundProperties;
@@ -359,7 +360,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 volume: 1, deltaVolume: 0, deltaVolumeOffset: 0,
                 pitch: 1, deltaPitch: 0, deltaPitchOffset: 0,
                 pan: 0, deltaPan: 0, deltaPanOffset: 0,
-                new ObservableCollection<IAudioEffect>());
+                new ObservableCollection<ObservableAudioEffect>());
         }
 
         private void AmbientEffects_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -426,9 +427,9 @@ namespace MarathonSoundsPlayer.SoundBehavior
                     mAmbientEffectChain.RemoveAt(i);
                 }
 
-                foreach (IAudioEffect effect in Effects)
+                foreach (ObservableAudioEffect effect in Effects)
                 {
-                    mAmbientEffectChain.Add(effect);
+                    mAmbientEffectChain.Add(effect.Effect);
                 }
             }
         }

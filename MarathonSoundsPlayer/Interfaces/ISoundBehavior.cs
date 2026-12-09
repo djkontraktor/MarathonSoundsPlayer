@@ -1,5 +1,5 @@
 ﻿using MarathonFileUtils.Sounds;
-using NAudio.Effects;
+using MarathonSoundsPlayer.EffectsExtended;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 
@@ -9,7 +9,7 @@ namespace MarathonSoundsPlayer.Interfaces
     {
         string SoundName { get; }
         SoundsFileFormat Format { get; }
-        ObservableCollection<IAudioEffect> Effects { get; set; }
+        ObservableCollection<ObservableAudioEffect> Effects { get; set; }
         bool Active { get; }
         float Pitch { get; set; }
         void Start();

@@ -1,4 +1,5 @@
 ﻿using MarathonFileUtils.Sounds.DataStructures;
+using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.Interfaces;
 using MarathonSoundsPlayer.SampleProviders;
 using MarathonSoundsPlayer.SoundProperties;
@@ -501,7 +502,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 defaultSoundSlot, defaultSoundSlot, defaultSoundSlot, defaultSoundSlot, defaultSoundSlot,
                 extendedVolume: 1, retractedVolume: 1, pitch: 1,
                 extendedPan: 0, retractedPan: 0, extendSpeed_WU_s: 1, retractSpeed_WU_s: 1,
-                extendDelay_s: 1, retractDelay_s: 1, distance_WU: 1, new ObservableCollection<IAudioEffect>());
+                extendDelay_s: 1, retractDelay_s: 1, distance_WU: 1, new ObservableCollection<ObservableAudioEffect>());
         }
 
         private void PlatformEffects_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

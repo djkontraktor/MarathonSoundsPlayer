@@ -1,8 +1,8 @@
 ﻿using MarathonFileUtils.Sounds.DataStructures;
+using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.Interfaces;
 using MarathonSoundsPlayer.SampleProviders;
 using MarathonSoundsPlayer.SoundProperties;
-using NAudio.Effects;
 using NAudio.Wave;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -446,7 +446,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
                 volume: 1, deltaVolume: 0, deltaVolumeOffset: 0,
                 pitch: 1, deltaPitch: 0, deltaPitchOffset: 0,
                 pan: 0, deltaPan: 0, deltaPanOffset: 0,
-                period: 1, deltaPeriod: 0, deltaPeriodOffset: 0, new ObservableCollection<IAudioEffect>());
+                period: 1, deltaPeriod: 0, deltaPeriodOffset: 0, new ObservableCollection<ObservableAudioEffect>());
         }
 
         private void RandomEffects_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -657,7 +657,7 @@ namespace MarathonSoundsPlayer.SoundBehavior
 
             voice.Effects.Clear();
 
-            foreach (IAudioEffect effect in Effects)
+            foreach (ObservableAudioEffect effect in Effects)
             {
                 voice.Effects.Add(effect);
             }
