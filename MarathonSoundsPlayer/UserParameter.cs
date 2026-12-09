@@ -8,6 +8,8 @@ namespace MarathonSoundsPlayer
         public TValue Default { get; private set; }
         public TValue Min { get; private set; }
         public TValue Max { get; private set; }
+        public List<TValue> Choices { get; private set; }
+        public bool UseExplicitChoices { get { return Choices != null; } }
 
         public string Name
         {
@@ -29,6 +31,11 @@ namespace MarathonSoundsPlayer
             get { return Max; }
         }
 
+        public List<object> UntypedChoices
+        {
+            get { return Choices.Cast<object>().ToList(); }
+        }
+
         public Type ValueType
         {
             get { return typeof(TValue); }
@@ -41,5 +48,19 @@ namespace MarathonSoundsPlayer
             Min = min;
             Max = max;
         }
+
+        public UserParameter(TId id, TValue @default, List<TValue> choices)
+        {
+            ID = id;
+            Default = @default;
+            Choices = choices;
+        }
+
+        public UserParameter(TId id, TValue @default)
+        {
+            ID = id;
+            Default = @default;
+        }
+
     }
 }
